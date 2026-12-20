@@ -8,48 +8,43 @@
       [data-source="active-wallpaper-e9da99b2505a98ca21694154.png"]
     )
   ) {
-    --sh-sky: #72daff;
+    /* SHITTIM_PALETTE */
     --sh-star: #ffd340;
-    --sh-navy: #193858;
-    --cp-action: linear-gradient(120deg, #fff4 16%, transparent 16% 82%, #009fe22e 82%), var(--sh-sky);
+    --cp-action: linear-gradient(120deg, #fff5 16%, transparent 16% 82%, #281d5619 82%), var(--sh-sky);
     --cp-on-action: var(--sh-navy);
     --cp-radius: 12px;
-    --cp-edge: linear-gradient(112deg, #3dc4ff, #8ef4ff 60%, var(--sh-star));
-    --sh-grid: color-mix(in srgb, var(--cp-tint) 7%, transparent);
-    --sh-cut: linear-gradient(120deg, transparent 69%, #72daff18 69% 86%, #72daff35 86%);
-    --sh-reading: color-mix(in srgb, var(--cp-bg) 54%, transparent);
-    --sh-sheet: color-mix(in srgb, var(--cp-card) 88%, transparent);
+    --cp-edge: linear-gradient(112deg, var(--sh-trim), var(--sh-sky) 56%, var(--sh-star));
+    --sh-grid: color-mix(in srgb, var(--cp-tint) var(--sh-grid-alpha, 7%), transparent);
+    --sh-flake: color-mix(in srgb, var(--sh-trim) 11%, transparent);
+    --sh-cut: linear-gradient(120deg, transparent 69%, var(--sh-flake) 69% 86%, color-mix(in srgb, var(--sh-trim) 24%, transparent) 86%);
+    --sh-reading: color-mix(in srgb, var(--cp-bg) var(--sh-veil, 60%), transparent);
+    --sh-density: var(--sh-live-panel, calc(var(--codex-prism-panel-alpha, .88) * 100%));
+    --sh-bubble: var(--sh-live-bubble, calc(var(--codex-prism-bubble-alpha, .88) * 100%));
+    --sh-sheet: color-mix(in srgb, var(--cp-card) var(--sh-density), transparent);
+    --cp-panel: var(--sh-sheet);
+    --cp-bubble: color-mix(in srgb, color-mix(in srgb, var(--cp-tint) 17%, var(--cp-card)) var(--sh-bubble), transparent);
+    --sh-pane-filter: blur(var(--sh-live-blur, var(--sh-blur, 16px))) saturate(1.28);
+    --sh-glass: var(--sh-filter, var(--sh-pane-filter));
+
+    /* A zero setting must drop the compositing layer, including Prism's defaults. */
+    &[data-shittim-clear] { --sh-glass: none; }
+    &:is([data-codex-prism-perf-mode="performance"],[data-codex-prism-reduce-codex-motion="1"]) {
+      --sh-glass: none;
+    }
+    &[data-shittim-soften] #codex-prism-wallpaper-layer > img.cp-wp-media {
+      position: absolute;
+      filter: var(--sh-wall-filter) !important;
+      inset: calc(-2 * var(--sh-wall)) !important;
+      width: calc(100% + 4 * var(--sh-wall)) !important;
+      height: calc(100% + 4 * var(--sh-wall)) !important;
+    }
 
     &[data-codex-prism-theme="light"] {
-      --cp-bg: #eff8ff;
-      --cp-ink: #213d5b;
-      --cp-tint: #006ca8;
-      --cp-side: #e4f4ff;
-      --cp-card: #ffffff;
-      --cp-line: #1d65932d;
-      --cp-shade: #14477d25;
-      --cp-sheen: #ffffffe6;
-      --sh-active: #ffffff;
-      --sh-trim: #19b8f1;
-      --sh-glow: #4faad15c;
       & #codex-prism-wallpaper-layer > img[data-source="active-wallpaper-e9da99b2505a98ca21694154.png"] {
         content: /* ARONA_IMAGE */;
       }
     }
     &[data-codex-prism-theme="dark"] {
-      --cp-bg: #101a32;
-      --cp-ink: #e6f1ff;
-      --cp-tint: #82dfff;
-      --cp-side: #101d39;
-      --cp-card: #192a4a;
-      --cp-line: #9edcff35;
-      --cp-shade: #020a2180;
-      --cp-sheen: #d8f3ff29;
-      --sh-active: #233f60;
-      --sh-trim: #72daff;
-      --sh-glow: #ff8da1;
-      --sh-reading: color-mix(in srgb, var(--cp-bg) 64%, transparent);
-      --cp-edge: linear-gradient(108deg, #72daff, #d3ecff 66%, #ff8da1);
       & #codex-prism-wallpaper-layer > img[data-source="active-wallpaper-b0d110ffee06f0a33a3d3b40.png"] {
         content: /* PLANA_IMAGE */;
       }
@@ -67,18 +62,19 @@
       & [data-app-shell-left-panel-appearance],
       & [data-app-shell-workspace-row] > aside:has([data-sidebar-navigation-root]):not([data-app-shell-left-panel-appearance])::before {
         background:
-          linear-gradient(120deg, transparent 68%, #72daff12 68% 80%, transparent 80%) bottom / 100% 270px no-repeat,
-          linear-gradient(60deg, transparent 70%, #72daff12 70%) top / 100% 140px no-repeat,
+          linear-gradient(120deg, transparent 68%, var(--sh-flake) 68% 80%, transparent 80%) bottom / 100% 270px no-repeat,
+          linear-gradient(60deg, transparent 70%, var(--sh-flake) 70%) top / 100% 140px no-repeat,
           linear-gradient(var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
           linear-gradient(90deg, var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
-          color-mix(in srgb, var(--cp-side) calc(var(--codex-prism-panel-alpha) * 100%), transparent) !important;
+          color-mix(in srgb, var(--cp-side) var(--sh-density), transparent) !important;
+        backdrop-filter: var(--sh-glass) !important;
         box-shadow: inset -1px 0 var(--cp-line);
       }
       & [data-sidebar-navigation-root] .sidebar-item:is([aria-current="page"], [data-app-action-sidebar-thread-selected="true"]) {
         color: var(--cp-ink) !important;
         background:
           linear-gradient(107deg, var(--sh-trim) 6px, transparent 6.5px) left / 28px 100% no-repeat,
-          linear-gradient(59deg, #72daff4a 8px, transparent 8.5px),
+          linear-gradient(59deg, var(--sh-trim) 8px, transparent 8.5px),
           var(--sh-cut) right / 114px 100% no-repeat, var(--sh-active) !important;
         box-shadow: 0 2px 5px var(--cp-shade), inset 0 1px var(--cp-sheen) !important;
         border-radius: 6px;
@@ -102,7 +98,7 @@
           var(--sh-mask) !important;
         @media (max-width: 1200px) {
           --sh-end: var(--sh-half);
-          --sh-reading: color-mix(in srgb, var(--cp-bg) 74%, transparent);
+          --sh-reading: color-mix(in srgb, var(--cp-bg) var(--sh-veil, 74%), transparent);
         }
       }
       & [data-markdown-text-style] pre {
@@ -111,11 +107,15 @@
         text-shadow: none;
       }
       & :is([data-user-message-bubble], .bg-user-message) {
+        &:not([data-cp-distant] *) { backdrop-filter: var(--sh-glass) !important; }
         background: var(--sh-cut) right / 92px 100% no-repeat, var(--cp-bubble) !important;
         border-radius: 11px 3px 11px 11px !important;
         box-shadow: inset -3px 0 var(--sh-trim), 0 2px 8px var(--cp-shade) !important;
       }
       & [data-composer-surface-variant] {
+        --cp-lens-blur: var(--sh-glass);
+        &:not([data-cp-glass]) { backdrop-filter: var(--sh-glass) !important; }
+        & [data-cp-remove]:is(:hover,:focus-visible) { background: var(--cp-action) !important; }
         background:
           linear-gradient(115deg, var(--sh-trim) 66%, transparent 67%) 18px top / 48px 3px no-repeat,
           linear-gradient(115deg, transparent 17%, var(--sh-star) 18% 70%, transparent 71%) 52px top / 22px 3px no-repeat,
@@ -138,7 +138,12 @@
         }
       }
     }
+    &:is([data-shittim-clear],[data-codex-prism-perf-mode="performance"],[data-codex-prism-reduce-codex-motion="1"])
+      #root [data-composer-surface-variant] { backdrop-filter: none !important; }
     @media (prefers-reduced-transparency: reduce) {
+      & #root [data-composer-surface-variant] { backdrop-filter: none !important; }
+      --sh-glass: none;
+      --sh-density: 100%;
       --sh-reading: var(--cp-bg) !important;
       & #root [data-app-shell-main-surface] { --sh-reading: var(--cp-bg) !important; }
       --sh-sheet: var(--cp-card);

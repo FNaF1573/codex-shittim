@@ -147,7 +147,7 @@ aside { display: flex; flex-direction: column; flex: 0 0 clamp(195px, 19%, 252px
    aligned with the sample text rather than the centre of the viewport. */
 html[data-codex-prism-enabled="1"][data-codex-prism-wallpaper="1"]:has(> body > #codex-prism-wallpaper-layer > img.cp-wp-media[data-source])
 #root section[data-app-shell-main-surface]:has(article[data-app-action-timeline-scroll]) {
-  --sh-wash: color-mix(in srgb, var(--cp-bg) 37%, transparent);
+  --sh-wash: color-mix(in srgb, var(--cp-bg) var(--sh-veil, 46%), transparent);
   background: linear-gradient(180deg, var(--sh-sheet), transparent 76px),
     linear-gradient(90deg, transparent, var(--sh-wash) 8% 54%, transparent 74%) !important;
 }
@@ -218,11 +218,34 @@ h3 { font-size: 16px; margin: 16px 0 6px; }
 textarea { width: 100%; color: #21476a; border: 1px solid #afcde4; border-radius: 7px; background: white; margin-block: 5px 14px; padding: 9px; resize: vertical; font: 13px/1.5 Consolas, monospace; overflow-wrap: anywhere; }
 dialog .actions { justify-content: flex-end; }
 #result { color: #006294; }
-@media (max-width: 1090px) {
+#customize {
+  position: relative; isolation: isolate; padding: 0 17px; white-space: nowrap;
+  color: var(--cp-tint);
+}
+#customize::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  background: color-mix(in srgb, currentColor 9%, var(--paper));
+  border-radius: 7px; transform: skewX(-10deg);
+}
+#customize:is(:hover,[aria-expanded="true"])::before { border-color: currentColor; }
+html[data-shittim-preview] {
+  --brand-blue: var(--cp-tint);
+  --brand: var(--cp-ink);
+  --paper: var(--cp-bg);
+  --grid: color-mix(in srgb, var(--cp-tint) 7%, transparent);
+}
+.switch button[aria-pressed=true], [role=switch][aria-checked=true] i {
+  --btn: var(--sh-sky, #72daff);
+  color: var(--sh-navy,#254160);
+}
+.switch button[aria-pressed=true]::before {border-color:var(--sh-trim,#2caeda)}
+[role=switch][aria-checked=true] i {background:var(--sh-trim,#26bcec)}
+@media (max-width: 1150px) {
   .foot-left { gap: 20px; }
   #colors { display: none; }
 }
-@media (max-width: 980px) {
+@media (max-width: 1040px) {
   body { width: 94%; }
   .edition, .sidebar-item small { display: none; }
   .mast { gap: 22px; }
@@ -233,13 +256,14 @@ dialog .actions { justify-content: flex-end; }
   #colors i { width: 14px; height: 19px; }
   .variant { gap: 8px; font-size: 14px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 864px) {
   body { grid-template-rows: auto clamp(478px, 65svh, 620px) auto; }
   .mast { flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 0 6px 16px; }
   .switch { order: 3; width: 100%; }
   .switch button { flex: 1; padding-inline: 3px; }
   h1 { font-size: 30px; }
   aside, .win { display: none; }
+  .switch { flex-basis:100%; }
   footer { flex-wrap: wrap; gap: 12px; padding-top: 12px; }
   .foot-left, footer .actions { width: 100%; justify-content: space-between; }
   footer .actions > * { flex: 1; }
@@ -247,6 +271,10 @@ dialog .actions { justify-content: flex-end; }
   .action, .action.primary { padding-inline: 10px; }
 }
 @media (max-width: 620px) {
+  #guide { font-size:0; gap:0; width:30px; }
+  #guide svg {width:21px;height:21px}
+  #customize { padding-inline:10px; gap:5px; font-size:13px; min-height:36px }
+  .brand {gap:0}
   body { grid-template-rows: auto clamp(506px, 100svh - 272px, 680px) auto; font-size: 14px; }
   #root { font-size: 13px; }
   #root [data-app-shell-main-surface] { --column: 92%; --inset: 4%; }

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import { normalizeConfig } from '../../codex-prism/src/config/schema.mjs';
 import { compileRuntimeBundle, UI_PARTS } from '../../codex-prism/src/runtime/bundle-compiler.mjs';
+import { prismColors } from '../prism/palettes.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright-core');
 const read = (path, encoding) => readFileSync(new URL('../' + path, import.meta.url), encoding);
@@ -24,6 +25,7 @@ async function prismFixture(t, motionLevel) {
   files['theme-styles.css'] = files['theme-styles.css'].replace(
     /\/\* codex-shittim:begin \*\/[\s\S]*?\/\* codex-shittim:end \*\//, ''
   ) + '\n' + read('prism/shittim.css', 'utf8')
+    .replace('/* SHITTIM_PALETTE */', () => prismColors('auto', 16))
     .replaceAll('/* ARONA_IMAGE */', arona)
     .replaceAll('/* PLANA_IMAGE */', webp('plana'));
   const config = normalizeConfig({
@@ -71,8 +73,9 @@ test('Prism click effects survive injection before the document root exists', as
   assert.deepEqual(errors, []);
 });
 
-test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
-  const { page, errors, png, file, arona, script, config } = await prismFixture(t, 'off');
+async function desktopFixture(t, motionLevel) {
+  const fixture = await prismFixture(t, motionLevel);
+  const { page, png, script, config } = fixture;
   const mock = read('index.html','utf8');
   const layout = read('ui/preview.css','utf8');
   const mockStyles = [
@@ -98,15 +101,19 @@ test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
     window.__codexPrismIncomingMedia = [data];
     window.__codexPrismApplyHostState(config, true);
   }, { script, config, data: png.toString('base64') });
+  await page.locator('img.cp-wp-media').evaluate(img => img.decode());
+  return fixture;
+}
 
+test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
+  const { page, errors, file, arona, config } = await desktopFixture(t, 'off');
   const media = page.locator('img.cp-wp-media');
   const state = () => media.evaluate((img, override) => {
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--cp-ink').trim();
     const content = getComputedStyle(img).content;
     return [img.dataset.source, ink.toUpperCase(), content === override ? 'arona' : content.slice(0, 40)];
   }, arona);
-  await media.evaluate(img => img.decode());
-  assert.deepEqual(await state(), [file, '#E6F1FF', 'normal']);
+  assert.deepEqual(await state(), [file, '#F2EDFF', 'normal']);
   const capture = async variant => {
     const out = process.env.SHITTIM_PREVIEWS;
     assert.equal(await page.locator('[data-user-message-bubble]').evaluate(el=>getComputedStyle(el).borderTopRightRadius),'3px');
@@ -160,4 +167,53 @@ test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
   await page.mouse.click(490,150);
   assert.equal(await fx.count(),0,'no listeners after unload');
   assert.deepEqual(errors,[]);
+});
+
+test('Shittim studio edits the Prism window and releases it on wallpaper change or unload', async t => {
+  const { page, config, errors } = await desktopFixture(t, 'smooth');
+  const studio = page.locator('#shittim-studio');
+  const dialog = studio.getByRole('dialog', { name: '什亭之匣自定义' });
+  const dock = page.locator('#codex-prism-dock-host');
+  const entry = dock.locator('.rail-btn').filter({ hasText: '什亭' });
+  const ink = () => page.evaluate(() => getComputedStyle(document.documentElement)
+    .getPropertyValue('--cp-ink').trim().toUpperCase());
+  const blur = () => page.locator('[data-app-shell-left-panel-appearance]')
+    .evaluate(el => getComputedStyle(el).backdropFilter);
+  const push = cfg => page.evaluate(value => window.__codexPrismApplyHostState(value, false), cfg);
+
+  assert.equal(await ink(), '#F2EDFF');
+  assert.match(await blur(), /blur\(16px\)/);
+  await page.keyboard.press('Alt+Shift+S');
+  await dialog.waitFor();
+  await studio.locator('[data-value="mint"]').click();
+  assert.equal(await ink(), '#DEFAF5');
+  await studio.locator('#blur').press('End');
+  assert.match(await blur(), /blur\(32px\)/);
+  await studio.getByRole('button', { name: '关闭自定义面板' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('#shittim-click-fx').count(), 0, 'controls do not trigger effects');
+
+  await page.keyboard.press('Alt+Shift+P');
+  await entry.click();
+  await dialog.waitFor();
+  assert.equal(await dock.getAttribute('data-dock-open'), '0');
+  assert.equal(await studio.locator('#blur').inputValue(), '32');
+  await studio.locator('[data-shittim-test]').click();
+  assert.equal(await page.locator('#shittim-click-fx').count(), 1);
+
+  await push(normalizeConfig({ ...config, wallpaper: { enabled: true, scene: 'aurora' } }));
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await entry.count(), 0);
+  assert.equal(await ink(), '#F1F2F5');
+  assert.match(await blur(), /blur\(18px\)/);
+  await push(config);
+  assert.equal(await ink(), '#DEFAF5');
+  assert.match(await blur(), /blur\(32px\)/);
+
+  await page.keyboard.press('Alt+Shift+S');
+  await dialog.waitFor();
+  await page.evaluate(() => window.__codexPrismDispose());
+  await page.keyboard.press('Alt+Shift+S');
+  assert.equal(await page.locator('#shittim-studio, #shittim-live-colors, #shittim-click-fx, html[data-shittim-live], html[data-shittim-fx]').count(), 0);
+  assert.deepEqual(errors, []);
 });

@@ -48,6 +48,8 @@
       <button data-mode="plana"><svg><use href="#moon"/></svg>普拉娜</button>
       <button data-mode="auto" aria-pressed="true"><svg><use href="#monitor"/></svg>跟随系统</button>
     </nav>
+    <button id="customize" class="quiet" data-shittim-no-fx aria-keyshortcuts="Alt+Shift+S">
+      <svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>自定义</button>
     <button id="guide" class="quiet"><svg><use href="#help"/></svg>使用说明</button>
   </header>
 
@@ -124,8 +126,10 @@
       <h3>Codex Prism · 壁纸和界面</h3>
       <p>把完整的 codex-shittim 文件夹放在 codex-prism 0.3.11 旁边，双击 <b>什亭之匣.cmd</b>，按数字选择跟随、浅色、深色或还原。需要已安装的 Prism 和 Node.js 22 以上版本。</p>
       <p>跟随模式读取 Codex 当前外观。要和 Windows 同步，请在 Codex 的「设置 → 外观」里选择「系统」。</p>
+      <h3>自定义配色与特效</h3>
+      <p>点「自定义」或按 Alt + Shift + S，调整配色、毛玻璃、光环与拖尾。自动配色会在浅色用蓝，深色用紫。离线预览单独记住设置。想带到客户端，在「方案」复制方案码，再在 Codex 打开同一面板粘贴并应用。</p>
       <h3>试试点击和拖动</h3>
-      <p>打开 Prism 壁纸和点击光效，在预览区单击或按住左键划过。主题菜单按 6 开启或更新光效，按 7 关闭。系统开启「减少动态效果」时光效暂停。</p>
+      <p>打开 Prism 壁纸和点击光效，在预览区单击或按住左键划过。在自定义面板中可单独暂停光效。主题菜单按 6 更新面板和光效，按 7 卸载两者，按 8 设置默认配色与毛玻璃。系统开启「减少动态效果」时光效暂停。</p>
       <h3>Codex 原生主题 · 仅配色</h3>
       <p>在本页选好明暗，复制下方主题码。在 Codex 的「设置 → 外观」里先复制旧主题留存，再向对应的浅色或深色主题导入。两种模式需分别导入。</p>
       <label for="code" id="label"></label>

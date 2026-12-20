@@ -20,12 +20,16 @@ const modal = document.querySelector('dialog');
 const picture = document.querySelector('.cp-wp-media');
 const system = matchMedia('(prefers-color-scheme: dark)');
 let mode = 'auto';
+let palette = 'auto';
+const paletteTitles = {blue:'阿罗娜蓝',violet:'普拉娜紫',mint:'薄荷绿',rose:'樱花粉'};
 let timer;
 
 function render() {
   const key = mode === 'auto' ? (system.matches ? 'plana' : 'arona') : mode;
   const sample = samples[key];
-  const { theme, variant } = JSON.parse(codes[key].slice('codex-theme-v1:'.length));
+  const tint = palette === 'auto' ? (key === 'arona' ? 'blue' : 'violet') : palette;
+  const codeId = tint + (key === 'arona' ? '-light' : '-dark');
+  const { theme, variant } = JSON.parse(codes[codeId].slice('codex-theme-v1:'.length));
   const { diffAdded, diffRemoved, skill } = theme.semanticColors;
   const swatches = {
     'native-bg': theme.surface, 'native-ink': theme.ink, 'native-accent': theme.accent,
@@ -43,12 +47,12 @@ function render() {
   }
   picture.dataset.source = sample.file;
   picture.src = select('save').href = 'wallpapers/' + key + '.png';
-  select('variant').textContent = sample.title;
+  select('variant').textContent = paletteTitles[tint] + (variant === 'light' ? ' · 浅色' : ' · 深色');
   select('reply').textContent = sample.reply;
   select('greeting').textContent = "'" + sample.greeting + "'";
-  select('label').textContent = sample.title + '主题码';
-  select('textFile').href = 'themes/' + key + '-' + variant + '.txt';
-  select('code').value = codes[key];
+  select('label').textContent = select('variant').textContent + '主题码';
+  select('textFile').href = themeFiles[codeId];
+  select('code').value = codes[codeId];
   select('notice').hidden = true;
   select('result').textContent = '';
 }
@@ -65,10 +69,13 @@ function syncFX() {
   fx.setAttribute('aria-checked', String(!fx.disabled && root.dataset.shittimFx !== 'off'));
 }
 quiet.addEventListener('change', syncFX);
-fx.onclick = () => {
-  root.dataset.shittimFx = root.dataset.shittimFx === 'off' ? 'on' : 'off';
+document.addEventListener('shittim-settings', e => {
+  if (palette !== e.detail.palette) {
+    palette = e.detail.palette;
+    render();
+  }
   syncFX();
-};
+});
 syncFX();
 select('paper').onclick = () => {
   const on = root.dataset.codexPrismWallpaper !== '1';

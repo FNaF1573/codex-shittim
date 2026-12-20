@@ -1,0 +1,1 @@
+shittim-v1:{"palette":"auto","blur":30,"wall":0,"panel":43,"bubble":88,"veil":60,"grid":7,"enabled":true,"click":true,"trail":"always","syncColor":true,"color":"#4ca7ff","scale":155,"opacity":100,"speed":100,"rings":5,"shards":18,"round":100,"bloom":1.7,"life":760,"width":4.6,"spacing":108}

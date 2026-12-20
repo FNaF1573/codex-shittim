@@ -17,12 +17,15 @@ function startEffects() {
   const forced = matchMedia('(forced-colors: active)');
   const on = (target, name, listener) => target.addEventListener(name, listener,
     { capture:true, passive:true, signal });
-  let Engine, engine, surface, layer, pointer = null;
-  let active = false, failed = false;
+  let Engine, engine, surface, layer, pointer = null, region = null;
+  let pressed = false, active = false, failed = false;
+  let enabled = false, options, params;
 
   function cancel() {
     if (pointer !== null) engine?.pointerCancel(pointer);
     pointer = null;
+    region = null;
+    pressed = false;
   }
 
   function release() {
@@ -38,8 +41,12 @@ function startEffects() {
     surface.showPopover();
   }
 
-  function mount() {
-    if (engine || failed) return;
+  function mount(target) {
+    if (engine) {
+      if (surface.showPopover && (target !== document || !surface.matches(':popover-open'))) raise();
+      return;
+    }
+    if (failed) return;
     try {
       Engine ??= loadEngine();
       surface = document.createElement('div');
@@ -56,8 +63,9 @@ function startEffects() {
       raise();
       engine = new Engine({
         target:surface, inputSource:'manual', outputCompositing:'browser-overlay',
-        hostCompositing:'screen', hostCompositingSurface:'dom-backdrop'
+        hostCompositing:'screen', hostCompositingSurface:'dom-backdrop', ...options
       });
+      engine.setFxParams(params);
     } catch (error) {
       failed = true;
       release();
@@ -82,32 +90,83 @@ function startEffects() {
       flags.codexPrismReduceCodexMotion === '1' || ['off','reduced'].includes(flags.codexPrismMotion);
     const themed = flags.codexPrismEnabled === '1' && flags.codexPrismWallpaper === '1' &&
       wallpapers.has(layer?.querySelector('img.cp-wp-media')?.dataset.source);
-    active = themed && !motionOff && flags.shittimFx !== 'off' && !document.hidden;
+    active = enabled && themed && !motionOff && flags.shittimFx !== 'off' && !document.hidden;
     if (!active) release();
+  }
+
+  function updateEffects(fx) {
+    if (signal.aborted) return;
+    const prev = options, oldParams = params;
+    options = {
+      clickEnabled:fx.click, trailEnabled:fx.trail !== 'off', trailAlways:fx.trail === 'always',
+      themeColor:fx.color, scale:fx.scale / 100, opacity:fx.opacity / 100, clickTimeScale:fx.speed / 100
+    };
+    params = {
+      'rings.count':fx.rings, 'shards.clickCount':fx.shards, 'shards.roundness':fx.round / 100,
+      'bloom.intensity':fx.bloom, 'trail.lifetimeMs':fx.life, 'trail.width':fx.width,
+      'shards.trailSpacing':fx.spacing
+    };
+    enabled = fx.enabled && fx.opacity > 0 && (fx.click || options.trailEnabled);
+    sync();
+    if (!engine) return;
+    if (prev.trailAlways !== options.trailAlways || prev.trailEnabled !== options.trailEnabled) cancel();
+    // Don't invalidate the renderer's theme and gradient caches on unrelated edits.
+    const changed = Object.entries(options).filter(([key, value]) => prev[key] !== value);
+    if (changed.length) engine.updateConfig(Object.fromEntries(changed));
+    if (Object.keys(params).some(key => oldParams[key] !== params[key])) engine.setFxParams(params);
+  }
+
+  // Shadow DOM retargets events to the studio host. Only its test area opts back in.
+  function inputRegion(e) {
+    let target = document;
+    for (const node of e.composedPath()) {
+      if (!(node instanceof Element)) continue;
+      if (node.hasAttribute('data-shittim-test')) return node;
+      if (node.hasAttribute('data-shittim-no-fx')) return null;
+      if (node.hasAttribute('popover') || node.localName === 'dialog') target = node;
+    }
+    return target;
   }
 
   const point = e => ({ x:e.clientX, y:e.clientY, pointerId:e.pointerId, pointerType:e.pointerType });
   on(window, 'pointerdown', e => {
-    if (!active || e.button !== 0 || !e.isPrimary) return;
-    if (e.target instanceof Element && e.target.closest('[data-shittim-no-fx]')) return;
+    if (!active || !e.isPrimary) return;
     if (pointer !== null) cancel();
-    if (engine && surface.showPopover && (!surface.matches(':popover-open') ||
-        (e.target instanceof Element && e.target.closest(':modal, :popover-open')))) raise();
-    mount();
-    if (engine?.pointerDown(point(e))) pointer = e.pointerId;
+    if (e.button !== 0) return;
+    const target = inputRegion(e);
+    if (!target) return;
+    mount(target);
+    if (engine?.pointerDown(point(e))) {
+      pointer = e.pointerId;
+      region = target;
+      pressed = true;
+    }
   });
   on(window, 'pointermove', e => {
-    if (pointer !== e.pointerId) return;
-    if (!(e.buttons & 1)) { cancel(); return; }
-    engine.pointerMove(point(e));
+    if (!active || !e.isPrimary || !options.trailEnabled) return;
+    if (pointer !== null && pointer !== e.pointerId) return;
+    if (pressed && !(e.buttons & 1)) cancel();
+    if (!pressed && (!options.trailAlways || e.buttons || !document.hasFocus())) return;
+    const target = inputRegion(e);
+    if (pointer !== null && region !== target) cancel();
+    if (!target || (!pressed && e.buttons)) return;
+    // With trailAlways the first manual move starts a hover stroke without a click.
+    if (pointer === null) mount(target);
+    if (engine?.pointerMove(point(e))) {
+      pointer = e.pointerId;
+      region = target;
+    }
   });
   on(window, 'pointerup', e => {
     if (pointer === e.pointerId) {
       engine.pointerUp(pointer);
       pointer = null;
+      region = null;
+      pressed = false;
     }
   });
   on(window, 'pointercancel', e => { if (pointer === e.pointerId) cancel(); });
+  on(window, 'pointerout', e => { if (!e.relatedTarget && pointer === e.pointerId) cancel(); });
   on(window, 'blur', e => {
     if (e.target === window) { cancel(); engine?.clear(); }
   });
@@ -124,5 +183,5 @@ function startEffects() {
     rootObserver.disconnect();
     release();
   }, {once:true});
-  sync();
+  const studio = mountShittim({prism, signal, wallpapers, onEffects: updateEffects});
 }

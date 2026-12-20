@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { Script } from 'node:vm';
+import { prismColors } from './palettes.mjs';
 
 const CSS = ['/* codex-shittim:begin */', '/* codex-shittim:end */'];
 const FX = ['/* codex-shittim-fx:begin */', '/* codex-shittim-fx:end */'];
@@ -94,6 +95,38 @@ const look = { enabled: true, accent: 'follow', autoTint: false, ripple: 'off', 
 const optics = { enabled: true, kind: 'image', scene: '', dim: 8, blur: 0, panelAlpha: 88,
   bubbleAlpha: 88, convOverlay: 0, fit: 'cover', position: 'right' };
 
+const paletteNames = { auto: '自动（浅蓝 / 深紫）', blue: '阿罗娜蓝', violet: '普拉娜紫', mint: '薄荷绿', rose: '樱花粉' };
+function styleOptions({ palette = 'auto', blur = 16 }, args) {
+  // A single integer changes only the local blur. Never splice raw CLI values into CSS.
+  const [first, second] = args;
+  const numeric = value => /^(?:0|[1-9]\d?)$/.test(value);
+  if (args.length === 1 && numeric(first)) blur = Number(first);
+  else if (args.length) {
+    palette = first;
+    if (second !== undefined) blur = numeric(second) ? Number(second) : NaN;
+  }
+  check(typeof palette === 'string' && Object.hasOwn(paletteNames, palette),
+    '配色请选择 auto、blue、violet、mint 或 rose。');
+  check(Number.isInteger(blur) && blur >= 0 && blur <= 32, '局部毛玻璃需要 0 至 32 的整数像素值。');
+  return { palette, blur };
+}
+
+function styleLabel({ palette, blur }) {
+  return '默认配色：' + paletteNames[palette] + ' (' + palette + ') · 默认局部毛玻璃：' + blur + ' px';
+}
+
+function withStyle(base, root, { palette, blur }) {
+  const theme = read(join(root, 'prism/shittim.css')).toString().trim();
+  check(theme.split('/* SHITTIM_PALETTE */').length === 2, 'shittim.css 必须包含唯一的配色标记。');
+  const embedded = theme.replace('/* SHITTIM_PALETTE */', () => prismColors(palette, blur))
+    .replace(/\/\* (ARONA|PLANA)_IMAGE \*\//g, (_, id) => {
+      const bytes = read(join(root, 'wallpapers', id.toLowerCase() + '.webp'));
+      check(bytes.toString('ascii', 8, 12) === 'WEBP' && bytes.toString('ascii', 0, 4) === 'RIFF', 'WebP 格式异常。');
+      return 'url("data:image/webp;base64,' + bytes.toString('base64') + '")';
+    });
+  return append(base, embedded, CSS);
+}
+
 function restoreSettings(cfg, backup) {
   const orig = parse(backup.config, '备份配置');
   const reset = (target, source, keys) => {
@@ -118,11 +151,13 @@ function restoreSettings(cfg, backup) {
   return equal(cfg, orig) ? Buffer.from(backup.config) : json(cfg);
 }
 
-export function apply(command, { root = resolve(import.meta.dirname, '..'), home = homedir() } = {}) {
+export function apply(command, { root = resolve(import.meta.dirname, '..'), home = homedir(), args = [] } = {}) {
   const install = Object.hasOwn(modes, command);
   const toggle = command === 'fx-on' || command === 'fx-off';
-  check(install || toggle || command === 'restore' || command === 'status',
-    '用法：node prism/apply.mjs arona|plana|auto|fx-on|fx-off|restore|status');
+  const restyle = command === 'style';
+  check((install || toggle || restyle || command === 'restore' || command === 'status') &&
+    Array.isArray(args) && args.every(arg => typeof arg === 'string') && args.length <= (restyle ? 2 : 0),
+    '用法：node prism/apply.mjs arona|plana|auto|fx-on|fx-off|restore|status 或 style [auto|blue|violet|mint|rose] [0-32]');
   const prism = resolve(root, '../codex-prism');
   const profile = join(home, '.codex-prism');
   const media = join(profile, 'wallpapers');
@@ -131,7 +166,7 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
   const entry = join(prism, 'src/runtime/runtime-entry.js');
   const state = join(profile, 'shittim-backup.json');
   const pkg = parse(read(join(prism, 'package.json')), 'Prism package.json');
-  const applying = install || command === 'fx-on';
+  const applying = install || restyle || command === 'fx-on';
   check(pkg.name === 'codex-prism' && (!applying || pkg.version === VERSION), '请将主题包与 codex-prism v' + VERSION + ' 放在同一目录下。');
   const raw = read(config, true), style = read(css), saved = read(state, true);
   check(raw, '未找到 ' + config + '，请先配置 Codex Prism。');
@@ -155,7 +190,8 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
     backup.created && typeof backup.created === 'object', '备份格式异常，已停止操作。');
   if (command === 'status') {
     return ['Prism ' + pkg.version + ' · ' + prism, '什亭之匣样式：' + (patched ? '已加载到文件' : '未应用'),
-      '点击特效：' + (hasEffect ? '已启用' : '已关闭'),
+      '光效和设置面板：' + (hasEffect ? '已安装' : '未安装'),
+      styleLabel(styleOptions(backup, [])),
       '模式：' + cfg.themeMode + ' · 壁纸：' + (wp.enabled ? wp.scene || wp.name || wp.file : '关闭'),
       '备份：' + (saved ? state : '无')].join('\n');
   }
@@ -180,6 +216,13 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
     const ui = updates && parse(updates, 'ui-update.json');
     check(!(ui?.base === VERSION && ui.active), 'Prism 正在使用界面热更新，本地主题将被忽略。请改用匹配的完整版本。');
   }
+  if (restyle) check(saved && patched, '请先应用什亭之匣主题。');
+  if (install || restyle) Object.assign(backup, styleOptions(backup, args));
+  const next = toggle ? null : withStyle(base, root, backup);
+  if (restyle) {
+    commit([[state, saved, json(backup)], [css, style, next]]);
+    return '已更新什亭之匣样式，面板中的个性化选择优先。\n' + styleLabel(backup);
+  }
   if (toggle) {
     check(saved && (patched || command === 'fx-off'), '请先应用什亭之匣主题。');
     backup.fxEnabled = command === 'fx-on';
@@ -195,16 +238,9 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
   }
   if (toggle) {
     commit([[state, saved, json(backup)], ...changes]);
-    return backup.fxEnabled ? '已启用点击特效。' : '已关闭点击特效。';
+    return backup.fxEnabled ? '已启用光效和设置面板。' : '已卸载光效和设置面板。';
   }
   const asset = name => join(root, 'wallpapers', name);
-  const theme = read(join(root, 'prism/shittim.css')).toString().trim();
-  check(theme && strip(theme, CSS) === theme, 'shittim.css 内容异常。');
-  const embedded = theme.replace(/\/\* (ARONA|PLANA)_IMAGE \*\//g, (_, id) => {
-    const bytes = read(asset(id.toLowerCase() + '.webp'));
-    check(bytes.toString('ascii', 8, 12) === 'WEBP' && bytes.toString('ascii', 0, 4) === 'RIFF', 'WebP 格式异常。');
-    return 'url("data:image/webp;base64,' + bytes.toString('base64') + '")';
-  });
 
   const selected = command === 'arona' ? 'arona' : 'plana';
   const library = wp.library ??= [];
@@ -219,7 +255,7 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
     if (!bytes) break;
     check(bytes.length <= 25 * 1024 * 1024 && bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', '壁纸格式或体积异常。');
     const file = 'active-wallpaper-' + hash(bytes).slice(0, 24) + '.png';
-    check(theme.includes(file), id + ' 壁纸与 shittim.css 的哈希不匹配。');
+    check(next.includes(file), id + ' 壁纸与 shittim.css 的哈希不匹配。');
     if (!lookup(file)) {
       if (library.length >= 16) {
         const own = library.findIndex(item => backup.added.includes(item.file));
@@ -244,13 +280,12 @@ export function apply(command, { root = resolve(import.meta.dirname, '..'), home
   }
   Object.assign(cfg, look, modes[command]);
   backup.keys = [...new Set([...backup.keys, ...Object.keys(modes[command])])];
-  const next = append(base, embedded, CSS);
   if (!fs.existsSync(media)) fs.mkdirSync(media, { mode: 0o700 });
   commit([[state, saved, json(backup)], ...changes, [css, style, next], [config, raw, json(cfg)]]);
-  return '已应用 ' + (command === 'auto' ? '什亭之匣 · 跟随 Codex' : wp.name) + '\n原始备份：' + state;
+  return '已应用 ' + (command === 'auto' ? '什亭之匣 · 跟随 Codex' : wp.name) + '\n' + styleLabel(backup) + '\n原始备份：' + state;
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try { console.log(apply(process.argv[2])); }
+  try { console.log(apply(process.argv[2], { args: process.argv.slice(3) })); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

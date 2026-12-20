@@ -1,0 +1,1 @@
+codex-theme-v1:{"codeThemeId":"github","theme":{"accent":"#6840b7","accentSource":"custom","contrast":46,"fonts":{"code":null,"ui":null},"ink":"#392d56","opaqueWindows":true,"semanticColors":{"diffAdded":"#007156","diffRemoved":"#b9335b","skill":"#385bc1"},"surface":"#f6f3ff"},"variant":"light"}

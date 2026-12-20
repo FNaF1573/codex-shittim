@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { apply } from '../prism/apply.mjs';
+import { prismColors } from '../prism/palettes.mjs';
 
 const read = file => fs.readFileSync(file, 'utf8');
 const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value));
@@ -44,10 +45,10 @@ function fixture(t, count = 1) {
     fs.writeFileSync(join(assets, id + '.preview.jpg'), Buffer.from('ffd8ffd9', 'hex'));
     fs.writeFileSync(join(assets, id + '.webp'), 'RIFF0000WEBP' + id);
   }
-  fs.writeFileSync(theme, Object.entries(files).map(([id, file]) =>
+  fs.writeFileSync(theme, 'html { /* SHITTIM_PALETTE */ }\n' + Object.entries(files).map(([id, file]) =>
     'img[data-source="' + file + '"] { content: /* ' + id.toUpperCase() + '_IMAGE */; }').join('\n'));
   return { css, config, state, media, original, files, theme, profile, assets, runtime, source,
-    run: cmd => apply(cmd, { root, home }), current: () => JSON.parse(read(config)) };
+    run: (cmd, ...args) => apply(cmd, { root, home, args }), current: () => JSON.parse(read(config)) };
 }
 
 test('auto embeds both images, switches idempotently, and restores the original byte-for-byte', t => {
@@ -70,7 +71,10 @@ test('auto embeds both images, switches idempotently, and restores the original 
   const script = read(f.runtime);
   assert.ok(script.startsWith(originalScript) && script.includes(effect));
   assert.equal(JSON.parse(read(f.state)).runtime, originalScript);
-  assert.match(f.run('status'), /点击特效：已启用/);
+  assert.match(f.run('status'), /光效和设置面板：已安装/);
+  assert.match(f.run('status'), /\(auto\).*16 px/);
+  assert.ok(css.includes(prismColors('auto', 16)));
+  assert.doesNotMatch(css, /SHITTIM_PALETTE/);
   assert.equal(css.match(/data:image\/webp;base64,/g).length, 2);
   assert.doesNotMatch(css, /_IMAGE/);
   for (const mode of ['arona', 'plana', 'plana']) {
@@ -156,7 +160,7 @@ test('full gallery, invalid hash, hot update or missing config cannot partially 
   write(update, { base: '0.3.11', active: 'updated' });
   assert.throws(() => f.run('auto'), /热更新/);
   fs.unlinkSync(update);
-  fs.writeFileSync(f.theme, 'html {}');
+  fs.writeFileSync(f.theme, 'html { /* SHITTIM_PALETTE */ }');
   assert.throws(() => f.run('plana'), /哈希/);
   assert.deepEqual(f.current(), f.original);
   fs.unlinkSync(f.config);
@@ -208,7 +212,7 @@ test('fx-on upgrades an existing CSS-only backup without touching config, CSS, o
   cfg.myOtherSetting = true;
   write(f.config, cfg);
   const raw = read(f.config), css = read(f.css), library = fs.readdirSync(f.media);
-  assert.match(f.run('status'), /点击特效：已关闭/);
+  assert.match(f.run('status'), /光效和设置面板：未安装/);
   f.run('fx-on');
   const script = read(f.runtime);
   assert.ok(script.startsWith(custom) && script.includes(effect));
@@ -266,4 +270,105 @@ test('failed runtime write rolls back the effect toggle and leaves the active th
   assert.equal(read(f.config), raw);
   assert.equal(read(f.css), css);
   assert.equal(read(f.runtime), script);
+});
+
+test('style can upgrade a legacy stylesheet independently of mode, config and script', t => {
+  const f = fixture(t);
+  assert.throws(() => f.run('style'), /先应用/);
+  const originalConfig = read(f.config);
+  f.run('plana');
+  const previous = JSON.parse(read(f.state));
+  delete previous.palette;
+  delete previous.blur;
+  write(f.state, previous);
+  fs.writeFileSync(f.css, read(f.css).replace(prismColors('auto', 16), '/* old style */'));
+  const oldScript = read(f.runtime);
+  fs.unlinkSync(f.source);
+  const cfg = f.current();
+  cfg.wallpaper.blur = 11;
+  cfg.autoTint = true;
+  write(f.config, cfg);
+  const now = read(f.config);
+  const media = () => fs.readdirSync(f.media).map(file => fs.readFileSync(join(f.media, file)));
+  const files = media();
+  f.run('style');
+  assert.ok(read(f.css).includes(prismColors('auto', 16)));
+  assert.doesNotMatch(read(f.css), /old style/);
+  assert.deepEqual(JSON.parse(read(f.state)), { ...previous, palette: 'auto', blur: 16 });
+  f.run('style', 'mint', '24');
+  const updated = read(f.css);
+  assert.ok(updated.includes(prismColors('mint', 24)));
+  assert.match(f.run('status'), /薄荷绿 \(mint\).*24 px/);
+  const saved = read(f.state);
+  f.run('style');
+  assert.equal(read(f.css), updated);
+  assert.equal(read(f.state), saved);
+  assert.equal(read(f.runtime), oldScript);
+  assert.equal(read(f.config), now);
+  assert.deepEqual(media(), files);
+  f.run('restore');
+  assert.equal(read(f.css), base);
+  assert.equal(read(f.runtime), originalScript);
+  assert.equal(read(f.config), originalConfig);
+});
+
+test('palette and local blur are independent and persist across modes and effects', t => {
+  const f = fixture(t);
+  f.run('arona');
+  for (const [args, palette, blur] of [
+    [['blue'], 'blue', 16], [['0'], 'blue', 0], [['violet'], 'violet', 0],
+    [['rose', '32'], 'rose', 32], [['auto'], 'auto', 32], [['mint', '7'], 'mint', 7],
+  ]) {
+    f.run('style', ...args);
+    const state = JSON.parse(read(f.state));
+    assert.deepEqual([state.palette, state.blur], [palette, blur]);
+    assert.ok(read(f.css).includes(prismColors(palette, blur)));
+    assert.ok(read(f.css).includes('--sh-blur: ' + blur + 'px;'));
+    assert.equal(f.current().wallpaper.blur, 0);
+  }
+  const css = read(f.css);
+  for (const cmd of ['fx-off', 'plana', 'fx-on', 'auto', 'arona']) {
+    f.run(cmd);
+    assert.equal(read(f.css), css);
+    assert.match(f.run('status'), /\(mint\).*7 px/);
+  }
+});
+
+test('invalid style input and template markers fail closed before either write', t => {
+  const f = fixture(t);
+  f.run('auto');
+  const css = read(f.css), saved = read(f.state), template = read(f.theme);
+  for (const args of [['mint', '33'], ['-1'], ['red'], ['__proto__'], ['constructor'], ['0x10'],
+    ['1.2'], ['mint', '1e1'], ['blue', ''], ['rose', '-1'], ['mint', '12px'], ['auto', '8', '16'],
+    ['rose; } body { display:none'], ['auto', '8 & echo hi'], ['violet', '16; background:url(x)']]) {
+    assert.throws(() => f.run('style', ...args), /配色|整数|用法/);
+  }
+  for (const invalid of ['html {}', template + '\n/* SHITTIM_PALETTE */']) {
+    fs.writeFileSync(f.theme, invalid);
+    assert.throws(() => f.run('style', 'blue'), /唯一的配色标记/);
+  }
+  assert.equal(read(f.css), css);
+  assert.equal(read(f.state), saved);
+  fs.writeFileSync(f.theme, template);
+  for (const invalid of [{ palette: 'foo' }, { blur: '2' }, { blur: 1.25 }]) {
+    write(f.state, { ...JSON.parse(saved), ...invalid });
+    assert.throws(() => f.run('style'), /配色|整数/);
+  }
+  assert.equal(read(f.css), css);
+  f.run('restore');
+  assert.equal(read(f.css), base);
+});
+
+test('a late style write failure rolls the saved defaults back', t => {
+  const f = fixture(t);
+  f.run('auto');
+  const saved = read(f.state), css = read(f.css);
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (to === f.css) throw new Error('busy');
+    return rename(from, to);
+  });
+  assert.throws(() => f.run('style', 'rose', '24'), /busy/);
+  assert.equal(read(f.state), saved);
+  assert.equal(read(f.css), css);
 });
