@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Keep the Windows launcher in CRLF even in GitHub's source ZIP.
+*.cmd -text
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+ui/click-fx.js linguist-generated=true

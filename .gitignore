@@ -1,0 +1,25 @@
+# Personal Prism state and local environment
+.codex-prism/
+shittim-backup.json
+.env
+.env.*
+!.env.example
+
+# Local dependencies, tests and build products
+node_modules/
+playwright-report/
+test-results/
+coverage/
+/dist/
+/package/
+/*.tgz
+tmp/
+*.zip
+*.tmp
+*.log
+*.bak
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" data-shittim-preview data-codex-prism-enabled="1" data-codex-prism-wallpaper="1" data-codex-prism-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>什亭之匣 · Codex 主题</title>
+  <link rel="stylesheet" href="ui/preview.css">
+  <link rel="stylesheet" href="prism/shittim.css">
+  <script defer src="ui/themes.js"></script>
+  <script defer src="ui/preview.js"></script>
+  <script defer src="ui/click-fx.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5v-.5C15 3.7 14.3 3 13 3H5a2 2 0 0 0-2 2v8c0 1.2.7 2 1.5 2H5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.2 2.7c-.9.5-1.2 1.1-1.2 2m0 3h.01"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3c0 1 1 2 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></symbol>
+    <symbol id="write" viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l.5-3.5 8-8a2 2 0 0 1 3 3l-8 8Z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l3 2"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M14 6.5h7m-3.5-3.5v7"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m12-8c0 6-9 2-11 8"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 5-6 4 4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q.7 8 8 9-7.3 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6m-3 12v4m-2-2h4"/></symbol>
+  </svg>
+
+  <header class="mast">
+    <div class="brand">
+      <h1>什亭<span>之匣</span>
+        <svg viewBox="0 0 166 66" aria-hidden="true"><ellipse cx="111" cy="16" rx="43" ry="10" transform="rotate(-12 111 16)"/><path d="m86 4 29 56"/></svg>
+      </h1>
+      <div class="edition"><strong>Codex 主题</strong><small>SHITTIM CHEST</small></div>
+    </div>
+    <nav class="switch" aria-label="预览模式">
+      <button data-mode="arona"><svg><use href="#sun"/></svg>阿罗娜</button>
+      <button data-mode="plana"><svg><use href="#moon"/></svg>普拉娜</button>
+      <button data-mode="auto" aria-pressed="true"><svg><use href="#monitor"/></svg>跟随系统</button>
+    </nav>
+    <button id="guide" class="quiet"><svg><use href="#help"/></svg>使用说明</button>
+  </header>
+
+  <div id="codex-prism-wallpaper-layer" aria-hidden="true">
+    <img class="cp-wp-media" alt="">
+  </div>
+  <main id="root" aria-label="Codex 界面示意">
+    <div data-app-shell-frame>
+      <aside data-app-shell-left-panel-appearance>
+        <div class="bar"><svg><use href="#sidebar"/></svg><svg><use href="#left"/></svg><svg class="forward"><use href="#left"/></svg></div>
+        <div class="navrow"><svg><use href="#write"/></svg>新对话</div>
+        <div class="navrow"><svg><use href="#search"/></svg>搜索</div>
+        <div class="navrow"><svg><use href="#clock"/></svg>自动化</div>
+        <div class="navrow"><svg><use href="#grid"/></svg>技能</div>
+        <div class="navrow label">项目 <svg><use href="#plus"/></svg></div>
+        <div class="navrow"><svg><use href="#folder"/></svg>夏莱</div>
+        <div data-sidebar-navigation-root>
+          <div class="sidebar-item" data-app-action-sidebar-thread-selected="true">设置登录问候语 <small>1 分钟</small></div>
+          <div class="sidebar-item">整理值班记录 <small>2 小时</small></div>
+          <div class="sidebar-item">同步课程表 <small>昨天</small></div>
+        </div>
+        <div class="navrow"><svg><use href="#folder"/></svg>基沃托斯</div>
+        <div class="navrow profile"><i>老</i>老师</div>
+      </aside>
+      <section data-app-shell-main-surface>
+        <div class="bar"><b>设置登录问候语</b><span class="dim">夏莱</span><span>···</span>
+          <span class="win"><svg><path d="M2 9h12"/></svg><svg><rect x="3" y="3" width="10" height="10" rx="1"/></svg><svg><use href="#close"/></svg></span>
+        </div>
+        <article data-app-action-timeline-scroll>
+          <div data-user-message-bubble>连接什亭之匣时，记得和我打个招呼。</div>
+          <div data-markdown-text-style>
+            <p id="reply"></p>
+            <div class="snippet">
+              <div class="file"><span>greeting.ts</span><span class="delta">+1</span><span class="minus">−1</span><svg><use href="#copy"/></svg></div>
+              <pre><span><i>1</i>  <b>export const</b> greeting = {</span>
+<span class="removed"><i>2</i>−   text: <em>'连接成功'</em>,</span>
+<span class="added"><i>2</i>+   text: <em id="greeting"></em>,</span>
+<span><i>3</i>  };</span></pre>
+            </div>
+            <div class="details"><svg><use href="#copy"/></svg><span>已更新 1 个文件</span></div>
+          </div>
+        </article>
+        <div data-composer-surface-variant>
+          <span class="dim">问问 Codex，或输入 / 查看命令</span>
+          <div class="tools">
+            <svg><use href="#plus"/></svg>
+            <span>Codex <svg><use href="#chevron"/></svg></span>
+            <span>中等 <svg><use href="#chevron"/></svg></span>
+            <svg class="mic"><use href="#mic"/></svg>
+            <button type="submit" aria-label="发送按钮示意" tabindex="-1"><svg><use href="#send"/></svg></button>
+          </div>
+        </div>
+        <div class="status"><svg><use href="#monitor"/></svg>本地 <svg><use href="#branch"/></svg>main</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-left">
+      <div class="variant"><span id="variant"></span><div id="colors" aria-hidden="true"></div></div>
+      <button id="paper" role="switch" aria-checked="true" class="quiet" data-shittim-no-fx><svg><use href="#image"/></svg>Prism 壁纸<i></i></button>
+      <button id="fx" role="switch" aria-checked="true" class="quiet" data-shittim-no-fx><svg><use href="#spark"/></svg>点击光效<i></i></button>
+    </div>
+    <div class="actions">
+      <a class="action" id="save" download><svg><use href="#download"/></svg>保存壁纸</a>
+      <button class="action primary" id="copyCode"><svg><use href="#copy"/></svg>复制原生主题码</button>
+    </div>
+  </footer>
+  <div role="status" id="notice" hidden></div>
+
+  <dialog aria-labelledby="guideTitle">
+    <header><h2 id="guideTitle">使用说明</h2><button aria-label="关闭" class="quiet" id="closeGuide"><svg><use href="#close"/></svg></button></header>
+    <div class="instructions">
+      <h3>Codex Prism · 壁纸和界面</h3>
+      <p>把完整的 codex-shittim 文件夹放在 codex-prism 0.3.11 旁边，双击 <b>什亭之匣.cmd</b>，按数字选择跟随、浅色、深色或还原。需要已安装的 Prism 和 Node.js 22 以上版本。</p>
+      <p>跟随模式读取 Codex 当前外观。要和 Windows 同步，请在 Codex 的「设置 → 外观」里选择「系统」。</p>
+      <h3>试试点击和拖动</h3>
+      <p>打开 Prism 壁纸和点击光效，在预览区单击或按住左键划过。主题菜单按 6 开启或更新光效，按 7 关闭。系统开启「减少动态效果」时光效暂停。</p>
+      <h3>Codex 原生主题 · 仅配色</h3>
+      <p>在本页选好明暗，复制下方主题码。在 Codex 的「设置 → 外观」里先复制旧主题留存，再向对应的浅色或深色主题导入。两种模式需分别导入。</p>
+      <label for="code" id="label"></label>
+      <textarea id="code" rows="5" readonly spellcheck="false"></textarea>
+      <div class="actions">
+        <a class="action" id="textFile" download>保存主题码</a>
+        <button class="action primary" id="copyAgain"><svg><use href="#copy"/></svg>复制主题码</button>
+      </div>
+      <p id="result" role="status"></p>
+      <small>本页仅供离线预览。切换选项不会改变客户端设置。</small>
+      <h3>开源与署名</h3>
+      <p>什亭之匣是非官方主题，代码采用 <a href="LICENSE">GPL-3.0-only</a>。适配 <a href="https://github.com/XiGuaOhh/codex-prism" target="_blank" rel="noopener noreferrer">Codex Prism</a>（XiGuaOhh），其上游为 <a href="https://github.com/RMvdesi/obsidian-prism" target="_blank" rel="noopener noreferrer">Obsidian Prism</a>（RMvdesi 及贡献者）。点击特效来自 <a href="vendor/ba-click-fx/LICENSE">ba-click-fx</a>（CialloKing，MIT）。详见 <a href="prism/NOTICE">Prism 声明</a>。</p>
+    </div>
+  </dialog>
+</body>
+</html>
