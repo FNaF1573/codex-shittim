@@ -25,6 +25,55 @@
     --cp-bubble: color-mix(in srgb, color-mix(in srgb, var(--cp-tint) 17%, var(--cp-card)) var(--sh-bubble), transparent);
     --sh-pane-filter: blur(var(--sh-live-blur, var(--sh-blur, 16px))) saturate(1.28);
     --sh-glass: var(--sh-filter, var(--sh-pane-filter));
+    --sh-side-glass: var(--sh-glass);
+    --sh-side-density: var(--sh-live-side-opacity, var(--sh-density));
+    --sh-side-base: color-mix(in srgb, var(--cp-bg) 68%, var(--cp-side));
+    --sh-side-ink: color-mix(in srgb, var(--cp-ink) 87%, var(--cp-bg));
+    --sh-side-mark: color-mix(in srgb, var(--sh-trim) var(--sh-side-accent, 100%), transparent);
+    --sh-side-rule: color-mix(in srgb, var(--sh-side-mark) 21%, transparent);
+    --sh-side-slash: linear-gradient(105deg, transparent 24%, var(--sh-side-mark) 27% 71%, transparent 74%);
+    --sh-side-fill: color-mix(in srgb, var(--sh-side-base) var(--sh-side-density), transparent);
+    --sh-side-flake: color-mix(in srgb, var(--sh-side-mark) 9%, transparent);
+    --sh-side-art: linear-gradient(120deg, transparent 73%, var(--sh-side-flake) 73% 84%, transparent 84%) right bottom / 100% 232px no-repeat;
+    --sh-side-sheet:
+      var(--sh-side-art),
+      linear-gradient(var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--sh-side-fill);
+    --sh-side-hover: color-mix(in srgb, var(--cp-tint) 13%, transparent);
+    --sh-side-time: 130ms;
+    &[data-shittim-sidebar] {
+      --sh-side-glass: blur(var(--sh-live-side-blur, var(--sh-live-blur, 16px))) saturate(1.22);
+    }
+    &[data-shittim-sidebar="mist"] {
+      --sh-side-base: color-mix(in srgb, var(--cp-bg) 75%, var(--cp-card));
+      --sh-side-art: linear-gradient(150deg, var(--sh-side-flake), transparent 47%);
+      --sh-side-slash: radial-gradient(circle, var(--sh-side-mark) 2px, transparent 2.5px);
+    }
+    &[data-shittim-sidebar="clear"] {
+      --sh-side-art: linear-gradient(100deg, color-mix(in srgb, var(--cp-bg) 32%, transparent), transparent 78%);
+      --sh-side-slash: linear-gradient(transparent 40%, var(--sh-side-mark) 40% 60%, transparent 60%);
+      & #root :is(
+        [data-summary-panel-variant="summary"] header.sticky:has(button[aria-expanded="false"]),
+        [data-app-action-sidebar-section-collapsed="true"] [data-app-action-sidebar-section-toggle],
+        details:not([open]) [data-shittim-heading]
+      ) {
+        --sh-side-slash: linear-gradient(45deg, transparent 33%, var(--sh-side-mark) 34% 66%, transparent 67%);
+        color: var(--sh-side-ink) !important;
+        border-radius: 5px;
+        background-color: color-mix(in srgb, var(--cp-bg) 22%, transparent) !important;
+      }
+    }
+    &:is([data-shittim-side-clear],[data-codex-prism-perf-mode="performance"],[data-codex-prism-reduce-codex-motion="1"]) {
+      --sh-side-glass: none;
+    }
+    &:is([data-codex-prism-motion="off"],[data-codex-prism-motion="reduced"],[data-reduced-motion="true"],
+      [data-codex-prism-perf-mode="performance"],[data-codex-prism-reduce-codex-motion="1"]) {
+      --sh-side-time: 0ms;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --sh-side-time: 0ms;
+    }
 
     /* A zero setting must drop the compositing layer, including Prism's defaults. */
     &[data-shittim-clear] { --sh-glass: none; }
@@ -54,28 +103,124 @@
     @media (min-aspect-ratio: 19/10) {
       & #codex-prism-wallpaper-layer > img.cp-wp-media { object-position: right 12%; }
     }
+    /* Feather the trailing edge into the panel. The original image, scroll
+       coordinates and split widths stay intact, including during a resize. */
+    &[data-shittim-framed] #codex-prism-wallpaper-layer > img.cp-wp-media {
+      transition: translate calc(var(--sh-side-time) * 1.65) cubic-bezier(.22,.72,.24,1);
+    }
+    & #codex-prism-wallpaper-layer[data-shittim-offset] {
+      background: radial-gradient(ellipse at 100% 24%, var(--sh-glow), transparent 54%), var(--cp-bg);
+      & > img.cp-wp-media {
+        translate: var(--sh-avoid-x) 0;
+        mask-image: linear-gradient(90deg, #000 calc(100% - 64px - var(--sh-wall, 0px) * 2), transparent);
+      }
+    }
     & #root {
       & [data-app-shell-frame] {
         --cp-bar-edge: var(--sh-sheet);
         --cp-bar-fill: color-mix(in srgb, var(--cp-side) 80%, transparent);
       }
+      /* Blur the backing alone on modern shells. A backdrop filter on an
+         ancestor of fixed menus would change their coordinate system. */
       & [data-app-shell-left-panel-appearance],
-      & [data-app-shell-workspace-row] > aside:has([data-sidebar-navigation-root]):not([data-app-shell-left-panel-appearance])::before {
-        background:
-          linear-gradient(120deg, transparent 68%, var(--sh-flake) 68% 80%, transparent 80%) bottom / 100% 270px no-repeat,
-          linear-gradient(60deg, transparent 70%, var(--sh-flake) 70%) top / 100% 140px no-repeat,
-          linear-gradient(var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
-          linear-gradient(90deg, var(--sh-grid) 1px, transparent 1px) 0 0 / 32px 32px,
-          color-mix(in srgb, var(--cp-side) var(--sh-density), transparent) !important;
-        backdrop-filter: var(--sh-glass) !important;
+      & [data-app-shell-workspace-row] > aside:has([data-sidebar-navigation-root]):not([data-app-shell-left-panel-appearance])::before,
+      & aside[data-app-shell-floating-left-panel]:not([data-app-shell-left-panel-appearance])::before,
+      & aside[data-app-shell-focus-area="right-panel"]:has([data-summary-panel-variant="summary"]:not([hidden] *,[inert] *))::before,
+      & [data-shittim-pane="right"] {
+        background: var(--sh-side-sheet) !important;
+        backdrop-filter: var(--sh-side-glass) !important;
         box-shadow: inset -1px 0 var(--cp-line);
+      }
+      & aside[data-app-shell-focus-area="right-panel"]:has([data-summary-panel-variant="summary"]:not([hidden] *,[inert] *)),
+      & aside[data-app-shell-floating-left-panel]:not([data-app-shell-left-panel-appearance]) {
+        --app-shell-panel-background: transparent;
+        background: transparent !important;
+        isolation: isolate;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          border-radius: inherit;
+          box-shadow: inset 1px 0 var(--cp-line);
+        }
+      }
+      & [data-shittim-pane="right"] { box-shadow: inset 1px 0 var(--cp-line); }
+      & :is([data-sidebar-navigation-root],[data-summary-panel-variant="summary"],[data-shittim-pane="right"]) {
+        --color-text-secondary: var(--sh-side-ink) !important;
+        --color-text-tertiary: color-mix(in srgb, var(--cp-ink) 75%, var(--cp-bg)) !important;
+        --app-color-foreground-secondary: var(--color-text-secondary) !important;
+        --app-color-foreground-tertiary: var(--color-text-tertiary) !important;
+      }
+      & [data-summary-panel-variant="summary"] {
+        background: transparent !important;
+        &:not(aside[data-app-shell-focus-area="right-panel"] *) {
+          background: var(--sh-side-sheet) !important;
+          backdrop-filter: var(--sh-side-glass) !important;
+        }
+        & section[role="presentation"]::after { background: var(--sh-side-rule) !important; }
+        & header.sticky {
+          container: sh-heading / scroll-state;
+          background: transparent !important;
+          &::before {
+            content: "";
+            position: absolute;
+            inset: -.5rem 0 0 !important;
+            height: auto !important;
+            z-index: -1;
+            pointer-events: none;
+            background: transparent !important;
+          }
+          &::after { content: none !important; }
+          /* While pinned, occlude the rows scrolling underneath. */
+          @container sh-heading scroll-state(stuck: top) {
+            &::before {
+              background: var(--sh-side-slash) 7px calc(50% + .25rem) / 8px 12px no-repeat, var(--sh-side-base) !important;
+              box-shadow: 0 1px var(--sh-side-rule), 0 3px 7px -5px var(--cp-shade);
+            }
+          }
+        }
+      }
+      & [data-shittim-pane="right"] details + details { box-shadow: inset 0 1px var(--sh-side-rule); }
+      & [data-shittim-title],
+      & aside[data-app-shell-focus-area="right-panel"]:has([data-summary-panel-variant="summary"]) h2.truncate.ps-5,
+      & [data-app-shell-frame]:has(aside [data-summary-panel-variant="summary"])
+        [data-app-shell-titlebar] [data-app-shell-focus-area="right-panel"] h2.truncate.ps-5 {
+        --sh-lead: 1.25rem;
+        background:
+          linear-gradient(105deg, var(--sh-side-mark) 63%, transparent 64% 73%,
+            color-mix(in srgb, var(--sh-star) var(--sh-side-accent, 100%), transparent) 74% 93%, transparent 94%)
+          var(--sh-lead) bottom / 36px 2px no-repeat;
+        &[data-shittim-title] { --sh-lead: 0px; background-position-y: 80%; }
+      }
+      & [data-shittim-heading],
+      & [data-summary-panel-variant="summary"] header.sticky,
+      & [data-app-action-sidebar-section-heading] [data-app-action-sidebar-section-toggle] {
+        --sh-notch: 2px;
+        color: color-mix(in srgb, var(--cp-tint) 72%, var(--cp-ink)) !important;
+        font-weight: 630 !important;
+        background: var(--sh-side-slash) var(--sh-notch) center / 8px 12px no-repeat !important;
+        transition: background-color var(--sh-side-time) ease-out, color var(--sh-side-time) ease-out;
+        &.sticky { --sh-notch: 7px; }
+        &[data-app-action-sidebar-section-toggle] { padding-inline-start: 14px; }
+        & :is(h2,h3,span.truncate) { color: inherit; font-weight: inherit; }
+        &:is(:hover,:focus-visible,:focus-within) { color: var(--cp-ink) !important; }
+      }
+      & :is([data-shittim-row],[data-summary-panel-variant="summary"] [data-slot="thread-summary-panel-item"],
+        [data-sidebar-navigation-root] .sidebar-item:not([aria-current="page"],[data-app-action-sidebar-thread-selected="true"],
+          [aria-disabled="true"],[aria-expanded="true"],[data-file-drop-active="true"])):is(:hover,:focus-visible) {
+        border-radius: 6px;
+        background-color: var(--sh-side-hover) !important;
+        transition: background-color var(--sh-side-time) ease-out;
       }
       & [data-sidebar-navigation-root] .sidebar-item:is([aria-current="page"], [data-app-action-sidebar-thread-selected="true"]) {
         color: var(--cp-ink) !important;
         background:
-          linear-gradient(107deg, var(--sh-trim) 6px, transparent 6.5px) left / 28px 100% no-repeat,
-          linear-gradient(59deg, var(--sh-trim) 8px, transparent 8.5px),
-          var(--sh-cut) right / 114px 100% no-repeat, var(--sh-active) !important;
+          linear-gradient(107deg, var(--sh-side-mark) 6px, transparent 6.5px) left / 28px 100% no-repeat,
+          linear-gradient(59deg, var(--sh-side-mark) 8px, transparent 8.5px),
+          linear-gradient(120deg, transparent 69%, var(--sh-side-flake) 69% 86%, var(--sh-side-rule) 86%)
+            right / 114px 100% no-repeat, var(--sh-active) !important;
         box-shadow: 0 2px 5px var(--cp-shade), inset 0 1px var(--cp-sheen) !important;
         border-radius: 6px;
         &::before { content: none !important; }
@@ -88,7 +233,8 @@
         border-color: var(--cp-line) !important;
       }
       /* Feather the reading column, without moving text, popovers or scroll anchors. */
-      & [data-app-shell-main-surface]:has([data-app-action-timeline-scroll]) {
+      & [data-app-shell-main-surface]:where(:not(:has([data-app-shell-main-pane]))):has([data-app-action-timeline-scroll]),
+      & [data-app-shell-main-pane]:has([data-app-action-timeline-scroll]) {
         --sh-half: min(384px, 44%);
         --sh-end: min(350px, 39%);
         background:
@@ -100,6 +246,7 @@
           --sh-end: var(--sh-half);
           --sh-reading: color-mix(in srgb, var(--cp-bg) var(--sh-veil, 74%), transparent);
         }
+        &[data-app-shell-main-pane] { --sh-mask: transparent; }
       }
       & [data-markdown-text-style] pre {
         background-color: var(--sh-sheet) !important;
@@ -147,9 +294,11 @@
     @media (prefers-reduced-transparency: reduce) {
       & #root [data-composer-surface-variant] { backdrop-filter: none !important; }
       --sh-glass: none;
+      --sh-side-glass: none !important;
+      --sh-side-density: 100%;
       --sh-density: 100%;
       --sh-reading: var(--cp-bg) !important;
-      & #root [data-app-shell-main-surface] { --sh-reading: var(--cp-bg) !important; }
+      & #root :is([data-app-shell-main-surface],[data-app-shell-main-pane]) { --sh-reading: var(--cp-bg) !important; }
       --sh-sheet: var(--cp-card);
       --cp-panel: var(--cp-card);
       --cp-bubble: var(--cp-card);

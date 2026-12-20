@@ -32,6 +32,10 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3"/></symbol>
     <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m12-8c0 6-9 2-11 8"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zm0 0v6h6M9 13h6m-6 4h4"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M8 20a9 9 0 1 0-4-4l-1 5Z"/></symbol>
+    <symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0 1 14 0m0-16a4 4 0 0 1 0 8m2 2a6 6 0 0 1 4 6"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
     <symbol id="image" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 5-6 4 4"/></symbol>
     <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q.7 8 8 9-7.3 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6m-3 12v4m-2-2h4"/></symbol>
   </svg>
@@ -64,7 +68,7 @@
         <div class="navrow"><svg><use href="#search"/></svg>搜索</div>
         <div class="navrow"><svg><use href="#clock"/></svg>自动化</div>
         <div class="navrow"><svg><use href="#grid"/></svg>技能</div>
-        <div class="navrow label">项目 <svg><use href="#plus"/></svg></div>
+        <div class="navrow label" data-shittim-heading>项目 <svg><use href="#plus"/></svg></div>
         <div class="navrow"><svg><use href="#folder"/></svg>夏莱</div>
         <div data-sidebar-navigation-root>
           <div class="sidebar-item" data-app-action-sidebar-thread-selected="true">设置登录问候语 <small>1 分钟</small></div>
@@ -76,6 +80,7 @@
       </aside>
       <section data-app-shell-main-surface>
         <div class="bar"><b>设置登录问候语</b><span class="dim">夏莱</span><span>···</span>
+          <button id="toggleSummary" aria-label="切换摘要侧栏" aria-controls="summaryPanel" aria-expanded="false" title="切换摘要侧栏"><svg><use href="#sidebar"/></svg></button>
           <span class="win"><svg><path d="M2 9h12"/></svg><svg><rect x="3" y="3" width="10" height="10" rx="1"/></svg><svg><use href="#close"/></svg></span>
         </div>
         <article data-app-action-timeline-scroll>
@@ -104,6 +109,39 @@
         </div>
         <div class="status"><svg><use href="#monitor"/></svg>本地 <svg><use href="#branch"/></svg>main</div>
       </section>
+      <aside id="summaryPanel" data-shittim-pane="right" aria-label="摘要" hidden>
+        <div class="bar" data-shittim-title>
+          <b>摘要</b>
+          <button id="closeSummary" aria-label="关闭摘要侧栏" title="关闭摘要侧栏"><svg><use href="#close"/></svg></button>
+        </div>
+        <div class="summary-list">
+          <details open>
+            <summary data-shittim-heading>更改<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#branch"/></svg>夏莱 · main</div>
+          </details>
+          <details open>
+            <summary data-shittim-heading>输出内容<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#file"/></svg>greeting.ts<small><span class="delta">+1</span> <span class="minus">−1</span></small></div>
+            <div data-shittim-row><svg><use href="#monitor"/></svg>问候语预览<small>HTML</small></div>
+          </details>
+          <details open data-secondary>
+            <summary data-shittim-heading>侧边聊天<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#chat"/></svg>调整问候语的语气</div>
+          </details>
+          <details open data-secondary>
+            <summary data-shittim-heading>子智能体<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#team"/></svg>2 个任务<small class="delta">全部完成</small></div>
+          </details>
+          <details open data-secondary>
+            <summary data-shittim-heading>后台进程<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#terminal"/></svg><code>npm test</code><small>已结束</small></div>
+          </details>
+          <details open>
+            <summary data-shittim-heading>来源<svg><use href="#chevron"/></svg></summary>
+            <div data-shittim-row><svg><use href="#file"/></svg>AGENTS.md<small>本地</small></div>
+          </details>
+        </div>
+      </aside>
     </div>
   </main>
 
@@ -127,7 +165,8 @@
       <p>把完整的 codex-shittim 文件夹放在 codex-prism 0.3.11 旁边，双击 <b>什亭之匣.cmd</b>，按数字选择跟随、浅色、深色或还原。需要已安装的 Prism 和 Node.js 22 以上版本。</p>
       <p>跟随模式读取 Codex 当前外观。要和 Windows 同步，请在 Codex 的「设置 → 外观」里选择「系统」。</p>
       <h3>自定义配色与特效</h3>
-      <p>点「自定义」或按 Alt + Shift + S，调整配色、毛玻璃、光环与拖尾。自动配色会在浅色用蓝，深色用紫。离线预览单独记住设置。想带到客户端，在「方案」复制方案码，再在 Codex 打开同一面板粘贴并应用。</p>
+      <p>点「自定义」或按 Alt + Shift + S，调整配色、毛玻璃、侧栏、光环与拖尾。自动配色会在浅色用蓝，深色用紫。点击对话标题右侧的侧栏图标可开关摘要，点击分组标题可单独展开或折叠。</p>
+      <p>离线预览单独记住设置。想带到客户端，在「方案」复制方案码，再在 Codex 打开同一面板粘贴并应用。</p>
       <h3>试试点击和拖动</h3>
       <p>打开 Prism 壁纸和点击光效，在预览区单击或按住左键划过。在自定义面板中可单独暂停光效。主题菜单按 6 更新面板和光效，按 7 卸载两者，按 8 设置默认配色与毛玻璃。系统开启「减少动态效果」时光效暂停。</p>
       <h3>Codex 原生主题 · 仅配色</h3>

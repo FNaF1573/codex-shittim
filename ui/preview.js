@@ -62,6 +62,35 @@ for (const button of document.querySelectorAll('[data-mode]')) {
   button.onclick = () => { mode = button.dataset.mode; render(); };
 }
 system.addEventListener('change', () => { if (mode === 'auto') render(); });
+
+const summaryPanel = select('summaryPanel');
+const summaryToggle = select('toggleSummary');
+const wide = matchMedia('(min-width: 1160px)');
+function showSummary(open) {
+  if (!open && summaryPanel.contains(document.activeElement)) summaryToggle.focus({preventScroll:true});
+  summaryPanel.hidden = !open;
+  summaryToggle.setAttribute('aria-expanded', String(open));
+}
+summaryToggle.onclick = () => showSummary(summaryPanel.hidden);
+select('closeSummary').onclick = () => showSummary(false);
+summaryPanel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') showSummary(false);
+});
+wide.addEventListener('change', () => showSummary(wide.matches));
+showSummary(wide.matches);
+
+// Keep native disclosure controls usable and restore the previous selection on exit.
+let folded;
+function updateGroups(layout) {
+  if (layout === 'clear' && !folded) {
+    folded = summaryPanel.querySelectorAll('details[data-secondary][open]');
+    for (const group of folded) group.open = false;
+  } else if (layout !== 'clear' && folded) {
+    for (const group of folded) group.open = true;
+    folded = null;
+  }
+}
+
 const fx = select('fx');
 const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 function syncFX() {
@@ -72,6 +101,7 @@ function syncFX() {
 }
 quiet.addEventListener('change', syncFX);
 document.addEventListener('shittim-settings', e => {
+  updateGroups(e.detail.sidebar);
   if (palette !== e.detail.palette) {
     palette = e.detail.palette;
     render();

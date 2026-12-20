@@ -107,6 +107,77 @@ test('eight native codes, glass and wallpaper controls, portable schemes, reset 
   assert.deepEqual(errors,[]);
 });
 
+test('sidebar layouts, glass inheritance, portable overrides and narrow screens',async t=>{
+  const {page,studio,tab,field,shot,errors}=await setup(t);
+  const sideState=()=>page.locator('html').evaluate(root=>{
+    const css=getComputedStyle(root);
+    return [root.dataset.shittimSidebar,root.hasAttribute('data-shittim-side-clear'),
+      ...['--sh-live-side-opacity','--sh-live-side-blur','--sh-side-accent'].map(k=>css.getPropertyValue(k).trim())];
+  });
+  await page.goto(url);
+  await page.keyboard.press('Alt+Shift+S');
+  assert.deepEqual(await sideState(),['focus',false,'','','100%']);
+  await tab('侧栏');
+  await tab('整栏磨砂');
+  assert.deepEqual(await sideState(),['mist',false,'72%','','100%']);
+  await tab('清透折叠');
+  assert.deepEqual(await sideState(),['clear',true,'60%','0px','100%']);
+  await tab('人物避让');
+  await tab('外观');
+  await field('panel').press('Home');
+  await field('blur').press('Home');
+  await tab('侧栏');
+  assert.equal(await field('sideOpacity').inputValue(),'30');
+  assert.equal(await field('sideBlur').inputValue(),'0');
+  assert.equal(await studio.locator('.sidebar [aria-pressed=true]').innerText(),'人物避让');
+  assert.deepEqual(await sideState(),['focus',true,'','','100%']);
+  await tab('整栏磨砂');
+  await field('sideBlur').press('End');
+  assert.deepEqual(await sideState(),['mist',false,'30%','32px','100%'],'sidebar blur independent of zero panel blur');
+  await tab('清透折叠');
+  await field('sideOpacity').press('End');
+  await field('sideAccent').press('Home');
+  await field('grid').press('Home');
+  const custom=['clear',false,'100%','32px','0%'];
+  assert.deepEqual(await sideState(),custom);
+  await tab('方案');
+  const code=await field('scheme').inputValue();
+  for (const value of [{sidebar:'unknown'},{sideOpacity:150},{sideBlur:-1},{sideAccent:101}]) {
+    await field('scheme').fill('shittim-v1:'+JSON.stringify(value));
+    await tab('应用方案');
+    assert.match(await studio.locator('.note:visible').first().innerText(),/无效/);
+    assert.deepEqual(await sideState(),custom);
+  }
+  await page.reload();
+  await page.keyboard.press('Alt+Shift+S');
+  assert.deepEqual(await sideState(),custom);
+  await tab('侧栏');
+  await tab('恢复联动');
+  assert.deepEqual(await sideState(),['clear',true,'30%','0px','0%']);
+  assert.equal(await field('grid').inputValue(),'0');
+  await tab('恢复默认');
+  assert.deepEqual(await sideState(),['focus',false,'','','100%']);
+  await shot('sidebar');
+  await tab('方案');
+  await field('scheme').fill(code);
+  await tab('应用方案');
+  assert.deepEqual(await sideState(),custom);
+  await field('scheme').fill('shittim-v1:{"panel":75,"blur":14}');
+  await tab('应用方案');
+  await tab('侧栏');
+  assert.deepEqual(await sideState(),['focus',false,'','','100%']);
+  assert.equal(await field('sideOpacity').inputValue(),'75');
+  assert.equal(await field('sideBlur').inputValue(),'14');
+  await field('sideBlur').press('Home');
+  assert.deepEqual(await sideState(),['focus',true,'','0px','100%']);
+  await page.setViewportSize({width:320,height:560});
+  await page.emulateMedia({colorScheme:'light'});
+  await tab('整栏磨砂');
+  assert.ok(await studio.locator('.scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await shot('sidebar-mobile');
+  assert.deepEqual(errors,[]);
+});
+
 test('effect controls update the live renderer, hover mode, pause and reset',async t=>{
   const {page,studio,tab,field,shot,errors}=await setup(t);
   const now=new Date('2026-01-01T00:00:00Z');

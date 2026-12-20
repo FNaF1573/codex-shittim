@@ -77,7 +77,105 @@ function colorsFor(palette, variant) {
     '--sh-sky':sky, '--sh-navy':navy, '--sh-glow':fx + '66', '--sh-fx':fx
   };
 }
-const studioStyle = ":host {\n  all: initial;\n  --ink: var(--cp-ink, #f2edff);\n  --accent: var(--cp-tint, #c6aeff);\n  --solid: var(--cp-card, #261f42);\n  --bg: var(--cp-bg, #19152e);\n  --edge: color-mix(in srgb, var(--accent) 23%, transparent);\n  --muted: color-mix(in srgb, var(--ink) 70%, var(--solid));\n  --wash: color-mix(in srgb, var(--accent) 10%, transparent);\n  --pill: var(--sh-sky, #c4a6ff);\n  --on: var(--sh-navy, #251a44);\n  color: var(--ink);\n  font: 14px/1.45 \"Segoe UI\",\"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif;\n  position: fixed;\n  inset: max(42px, 6vh) 22px auto auto;\n  width: min(364px, 100vw - 24px);\n  max-height: calc(100dvh - 62px);\n  z-index: 2147483600;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  overflow: visible;\n  -webkit-app-region: no-drag;\n  color-scheme: dark;\n  user-select: none;\n}\n:host([data-variant=light]) {color-scheme:light}\n:host([data-left]) {left:16px; right:auto}\n@media(min-height:800px) and (min-width:865px){\n  :host([data-preview]) {top:max(83px, 50vh - 347px)}\n  :host([data-preview]) .box {max-height:min(698px,100dvh - 104px)}\n}\n:host([hidden]), [hidden] {display:none !important}\n:host::backdrop {pointer-events:none; background:transparent}\n* {box-sizing:border-box; -webkit-app-region:no-drag}\n.box {\n  position:relative;\n  display:flex; flex-direction:column;\n  max-height:min(738px, 100dvh - max(58px, 8vh));\n  overflow:hidden;\n  isolation:isolate;\n  background:linear-gradient(123deg, var(--wash) 0, transparent 30%),\n    color-mix(in srgb,var(--bg) 81%,transparent);\n  backdrop-filter:var(--sh-glass, blur(16px) saturate(1.28));\n  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);\n  border-radius:18px;\n  box-shadow:0 15px 54px #060e3440, 0 4px 10px #0e0b2c2a, inset 0 1px #fff3;\n}\n.box::before {content:\"\"; position:absolute; inset:0 auto auto 23px; width:95px; height:3px; background:linear-gradient(110deg,var(--pill) 75%,transparent 76% 79%,#ffda58 80% 92%,transparent 93%)}\nheader, footer, nav, .toggle, .color, .actions, .trail, .range {display:flex; align-items:center}\nheader {padding:16px 17px 9px 21px; gap:7px; background:linear-gradient(60deg,transparent 73%,var(--wash) 73% 86%,transparent 86%)}\nh2 {margin:0; font:950 21px/1.3 \"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif; transform:skewX(-9deg); letter-spacing:.02em}\nheader small {color:var(--accent); font:600 10px/1 Bahnschrift, sans-serif; letter-spacing:.16em; margin:4px auto 0 2px}\nbutton,input,textarea {color:inherit; font:inherit; accent-color:var(--accent)}\nbutton,input {cursor:pointer; margin:0; touch-action:manipulation}\nbutton {background:none; border:0; border-radius:8px; padding:0; font-weight:600; min-height:32px}\nbutton:hover {background-color:var(--wash); color:var(--accent)}\nbutton:focus-visible, input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent); outline-offset:2px}\n.close,.flip {width:30px; font:400 23px/1 \"Segoe UI\",sans-serif; color:var(--muted)}\n.flip {font-size:19px}\n.summary {padding:0 21px 9px; font-weight:600}\nnav {margin:0 17px 0; padding:4px; background:color-mix(in srgb,var(--solid) 79%,transparent); border:1px solid var(--edge); border-radius:10px}\nnav button {flex:1;position:relative;color:var(--muted);font-size:14px}\nnav [aria-pressed=true], .primary, .trail [aria-pressed=true] {\n  background:linear-gradient(60deg,transparent 75%,#fff4 75%),var(--pill);\n  color:var(--on);\n  border-radius:7px 4px;\n  box-shadow:0 2px 5px #10173622;\n}\nnav [aria-pressed=true]::after {content:\"\"; position:absolute; height:3px; width:43%; left:28%; bottom:-1px; background:#ffda58; border-radius:2px}\n.scroll {overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--edge) transparent; padding:0 21px; min-height:60px}\n.page {padding:15px 0 10px}\n.palette {display:grid; grid-template-columns:repeat(2,1fr);gap:7px}\n.palette button {display:flex; align-items:center; padding:0 13px; gap:8px; height:35px; background:var(--wash); font-size:13px; border:1px solid transparent}\n.palette button:first-child {grid-column:1/-1}\n.palette button i {width:16px;height:16px;border-radius:6px 3px; transform:skew(-9deg);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #08072724; background:linear-gradient(120deg,#72daff 50%,#ba99ff 51%)}\n.palette button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}\n.palette button[aria-pressed=true]::after {content:\"✓\";margin-left:auto; font-weight:bold}\n.palette button:not([aria-pressed=true]):hover {border-color:var(--edge)}\n.hint, .note, footer {color:var(--muted); font-size:12px;line-height:1.65}\n.hint {margin:10px 0 8px}\n.note {margin:12px 0}\n.range,.color,.toggle {min-height:37px; gap:8px; font-size:13px}\n.range label {width:92px}\noutput, .color span {font:600 12px/1 Consolas,monospace; color:var(--accent);width:55px;text-align:right; font-variant-numeric:tabular-nums}\ninput[type=range] {appearance:none; height:26px; background:none; min-width:40px; flex:1}\ninput[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:5px; background:linear-gradient(90deg,var(--accent) var(--fill),var(--edge) var(--fill))}\ninput[type=range]::-webkit-slider-thumb {appearance:none; margin-top:-5px; width:15px;height:15px;background:var(--solid); border:3px solid var(--accent);border-radius:50%;box-shadow:0 1px 3px #021c4030}\n.toggle,.color {justify-content:space-between; cursor:pointer}\n.toggle input {appearance:none; display:block; background:color-mix(in srgb,var(--muted) 45%,transparent); border-radius:12px; width:37px; height:21px; padding:3px}\n.toggle input:checked {background:var(--sh-trim)}\n.toggle input::before {content:\"\";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #0e214142}\n.toggle input:checked::before {transform:translateX(16px)}\n.color span {margin-left:auto; width:auto}\ninput[type=color] {padding:0; border:1px solid var(--edge); border-radius:5px; background:none; width:37px; height:23px}\ninput[type=color]::-webkit-color-swatch-wrapper {padding:0}\ninput[type=color]::-webkit-color-swatch {border:0;border-radius:4px}\nh3 {margin:2px 0 10px; font-size:14px;letter-spacing:.02em}\n.trail,.actions {gap:5px; margin-bottom:11px}\n.trail button,.actions button {flex:1; font-size:13px; border:1px solid var(--edge)}\ntextarea {resize:vertical; min-height:130px;max-height:230px;width:100%;margin:1px 0 10px; padding:10px 12px; color:var(--ink);background:var(--solid);border:1px solid var(--edge);border-radius:8px; font:12px/1.45 Consolas,monospace; user-select:text;overflow-wrap:anywhere}\n.pad {margin:3px 18px 0; min-height:83px; display:grid; place-content:center; border-radius:10px; font-size:12px; color:#e1eaff; cursor:crosshair; touch-action:none;\n  box-shadow:inset 0 0 0 1px #a6ddff40;\n  background:\n    radial-gradient(ellipse at 50% 135%,color-mix(in srgb,var(--pill) 46%,transparent), transparent 66%),\n    linear-gradient(120deg,transparent 77%,#adcaff15 77% 85%,transparent 85%),\n    radial-gradient(#bbddff30 1px,transparent 1.3px) center/14px 14px,#152441;\n}\nfooter {padding:8px 18px 11px 21px;justify-content:space-between;gap:8px}\n.reset {color:var(--accent); font-size:12px; padding:0 5px}\n@media(max-height:710px){\n  header{padding-top:10px;padding-bottom:3px}.pad{min-height:55px}\n  .summary{padding-bottom:5px}.range,.color,.toggle {min-height:32px}\n  .page{padding-block:10px}footer{padding-block:4px}\n}\n@media(max-width:490px){\n  :host, :host([data-left]) {inset:12px auto auto 50%; transform:translateX(-50%)}\n  .box {max-height:calc(100dvh - 24px)}\n  .flip{display:none}.range label {width:87px}\n  .range,.toggle,.color {gap:5px;font-size:12px}\n  .palette button{padding:0 7px}\n}\n@media(max-height:460px){.pad {display:none} header{padding-block:2px}}\n@media(prefers-reduced-transparency:reduce){.box{backdrop-filter:none;background:var(--bg)}}\n@media(forced-colors:active){\n  .box{background:Canvas; color:CanvasText}\n  .toggle input,input[type=range]{appearance:auto}\n  .toggle input::before{display:none}\n  button[aria-pressed=true] {outline:2px solid Highlight}\n}";
+const studioStyle = ":host {\n  all: initial;\n  --ink: var(--cp-ink, #f2edff);\n  --accent: var(--cp-tint, #c6aeff);\n  --solid: var(--cp-card, #261f42);\n  --bg: var(--cp-bg, #19152e);\n  --edge: color-mix(in srgb, var(--accent) 23%, transparent);\n  --muted: color-mix(in srgb, var(--ink) 70%, var(--solid));\n  --wash: color-mix(in srgb, var(--accent) 10%, transparent);\n  --pill: var(--sh-sky, #c4a6ff);\n  --on: var(--sh-navy, #251a44);\n  color: var(--ink);\n  font: 14px/1.45 \"Segoe UI\",\"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif;\n  position: fixed;\n  inset: max(42px, 6vh) 22px auto auto;\n  width: min(364px, 100vw - 24px);\n  max-height: calc(100dvh - 62px);\n  z-index: 2147483600;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  overflow: visible;\n  -webkit-app-region: no-drag;\n  color-scheme: dark;\n  user-select: none;\n}\n:host([data-variant=light]) {color-scheme:light}\n:host([data-left]) {left:16px; right:auto}\n@media(min-height:800px) and (min-width:865px){\n  :host([data-preview]) {top:max(83px, 50vh - 347px)}\n  :host([data-preview]) .box {max-height:min(698px,100dvh - 104px)}\n}\n:host([hidden]), [hidden] {display:none !important}\n:host::backdrop {pointer-events:none; background:transparent}\n* {box-sizing:border-box; -webkit-app-region:no-drag}\n.box {\n  position:relative;\n  display:flex; flex-direction:column;\n  max-height:min(738px, 100dvh - max(58px, 8vh));\n  overflow:hidden;\n  isolation:isolate;\n  background:linear-gradient(123deg, var(--wash) 0, transparent 30%),\n    color-mix(in srgb,var(--bg) 81%,transparent);\n  backdrop-filter:var(--sh-glass, blur(16px) saturate(1.28));\n  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);\n  border-radius:18px;\n  box-shadow:0 15px 54px #060e3440, 0 4px 10px #0e0b2c2a, inset 0 1px #fff3;\n}\n.box::before {content:\"\"; position:absolute; inset:0 auto auto 23px; width:95px; height:3px; background:linear-gradient(110deg,var(--pill) 75%,transparent 76% 79%,#ffda58 80% 92%,transparent 93%)}\nheader, footer, nav, .toggle, .color, .actions, .trail, .range {display:flex; align-items:center}\nheader {padding:16px 17px 9px 21px; gap:7px; background:linear-gradient(60deg,transparent 73%,var(--wash) 73% 86%,transparent 86%)}\nh2 {margin:0; font:950 21px/1.3 \"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif; transform:skewX(-9deg); letter-spacing:.02em}\nheader small {color:var(--accent); font:600 10px/1 Bahnschrift, sans-serif; letter-spacing:.16em; margin:4px auto 0 2px}\nbutton,input,textarea {color:inherit; font:inherit; accent-color:var(--accent)}\nbutton,input {cursor:pointer; margin:0; touch-action:manipulation}\nbutton {background:none; border:0; border-radius:8px; padding:0; font-weight:600; min-height:32px}\nbutton:hover {background-color:var(--wash); color:var(--accent)}\nbutton:focus-visible, input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent); outline-offset:2px}\n.close,.flip {width:30px; font:400 23px/1 \"Segoe UI\",sans-serif; color:var(--muted)}\n.flip {font-size:19px}\n.summary {padding:0 21px 9px; font-weight:600}\nnav {margin:0 17px 0; padding:4px; background:color-mix(in srgb,var(--solid) 79%,transparent); border:1px solid var(--edge); border-radius:10px}\nnav button {flex:1;position:relative;color:var(--muted);font-size:14px}\nnav [aria-pressed=true], .primary, .trail [aria-pressed=true] {\n  background:linear-gradient(60deg,transparent 75%,#fff4 75%),var(--pill);\n  color:var(--on);\n  border-radius:7px 4px;\n  box-shadow:0 2px 5px #10173622;\n}\nnav [aria-pressed=true]::after {content:\"\"; position:absolute; height:3px; width:43%; left:28%; bottom:-1px; background:#ffda58; border-radius:2px}\n.scroll {overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--edge) transparent; padding:0 21px; min-height:60px}\n.page {padding:15px 0 10px}\n.palette {display:grid; grid-template-columns:repeat(2,1fr);gap:7px}\n.palette button {display:flex; align-items:center; padding:0 13px; gap:8px; height:35px; background:var(--wash); font-size:13px; border:1px solid transparent}\n.palette button:first-child {grid-column:1/-1}\n.palette button i {width:16px;height:16px;border-radius:6px 3px; transform:skew(-9deg);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #08072724; background:linear-gradient(120deg,#72daff 50%,#ba99ff 51%)}\n.palette button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}\n.palette button[aria-pressed=true]::after {content:\"✓\";margin-left:auto; font-weight:bold}\n.palette button:not([aria-pressed=true]):hover {border-color:var(--edge)}\n.sidebar {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}\n.sidebar button {\n  display:grid; justify-items:center; gap:5px; padding:9px 0 7px;\n  font-size:13px; color:var(--muted); border:1px solid var(--edge);\n}\n.sidebar button[aria-pressed=true] {background:var(--wash); color:var(--accent); border-color:currentColor}\n/* Miniatures show the wallpaper subject in relation to the two panes. */\n.sidebar i {\n  --x:65%;\n  width:min(58px,88%); height:32px; border:1px solid var(--edge); border-radius:5px;\n  background:\n    linear-gradient(90deg,var(--edge) 22%,transparent 22% 78%,var(--edge) 78%),\n    radial-gradient(circle at var(--x) 42%,currentColor 3px,transparent 3.5px),\n    radial-gradient(ellipse 7px 10px at var(--x) 86%,currentColor 87%,transparent),\n    var(--solid);\n}\n.sidebar [data-value=mist] i {\n  background:\n    linear-gradient(90deg,var(--edge) 24%,transparent 24% 76%,var(--edge) 76%),\n    radial-gradient(ellipse 9px 14px at 85% 60%,currentColor,transparent),var(--solid);\n}\n.sidebar [data-value=clear] i {\n  --x:84%;\n  background-size:100% 4px,auto,auto,auto;\n  background-repeat:space,repeat,repeat,repeat;\n}\n.linkage {\n  display:flex; align-items:center; justify-content:space-between;\n  color:var(--muted); font-size:12px; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--edge);\n}\n.linkage button:disabled {background:none; color:var(--muted); opacity:.65; cursor:default}\n.hint, .note, footer {color:var(--muted); font-size:12px;line-height:1.65}\n.hint {margin:10px 0 8px}\n.note {margin:12px 0}\n.range,.color,.toggle {min-height:37px; gap:8px; font-size:13px}\n.range label {width:92px}\noutput, .color span {font:600 12px/1 Consolas,monospace; color:var(--accent);width:55px;text-align:right; font-variant-numeric:tabular-nums}\ninput[type=range] {appearance:none; height:26px; background:none; min-width:40px; flex:1}\ninput[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:5px; background:linear-gradient(90deg,var(--accent) var(--fill),var(--edge) var(--fill))}\ninput[type=range]::-webkit-slider-thumb {appearance:none; margin-top:-5px; width:15px;height:15px;background:var(--solid); border:3px solid var(--accent);border-radius:50%;box-shadow:0 1px 3px #021c4030}\n.toggle,.color {justify-content:space-between; cursor:pointer}\n.toggle input {appearance:none; display:block; background:color-mix(in srgb,var(--muted) 45%,transparent); border-radius:12px; width:37px; height:21px; padding:3px}\n.toggle input:checked {background:var(--sh-trim)}\n.toggle input::before {content:\"\";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #0e214142}\n.toggle input:checked::before {transform:translateX(16px)}\n.color span {margin-left:auto; width:auto}\ninput[type=color] {padding:0; border:1px solid var(--edge); border-radius:5px; background:none; width:37px; height:23px}\ninput[type=color]::-webkit-color-swatch-wrapper {padding:0}\ninput[type=color]::-webkit-color-swatch {border:0;border-radius:4px}\nh3 {margin:2px 0 10px; font-size:14px;letter-spacing:.02em}\n.trail,.actions {gap:5px; margin-bottom:11px}\n.trail button,.actions button {flex:1; font-size:13px; border:1px solid var(--edge)}\ntextarea {resize:vertical; min-height:130px;max-height:230px;width:100%;margin:1px 0 10px; padding:10px 12px; color:var(--ink);background:var(--solid);border:1px solid var(--edge);border-radius:8px; font:12px/1.45 Consolas,monospace; user-select:text;overflow-wrap:anywhere}\n.pad {margin:3px 18px 0; min-height:83px; display:grid; place-content:center; border-radius:10px; font-size:12px; color:#e1eaff; cursor:crosshair; touch-action:none;\n  box-shadow:inset 0 0 0 1px #a6ddff40;\n  background:\n    radial-gradient(ellipse at 50% 135%,color-mix(in srgb,var(--pill) 46%,transparent), transparent 66%),\n    linear-gradient(120deg,transparent 77%,#adcaff15 77% 85%,transparent 85%),\n    radial-gradient(#bbddff30 1px,transparent 1.3px) center/14px 14px,#152441;\n}\nfooter {padding:8px 18px 11px 21px;justify-content:space-between;gap:8px}\n.reset {color:var(--accent); font-size:12px; padding:0 5px}\n@media(max-height:710px){\n  header{padding-top:10px;padding-bottom:3px}.pad{min-height:55px}\n  .summary{padding-bottom:5px}.range,.color,.toggle {min-height:32px}\n  .page{padding-block:10px}footer{padding-block:4px}\n}\n@media(max-width:490px){\n  :host, :host([data-left]) {inset:12px auto auto 50%; transform:translateX(-50%)}\n  .box {max-height:calc(100dvh - 24px)}\n  .flip{display:none}.range label {width:87px}\n  .range,.toggle,.color {gap:5px;font-size:12px}\n  .palette button{padding:0 7px}\n}\n@media(max-height:460px){.pad {display:none} header{padding-block:2px}}\n@media(prefers-reduced-transparency:reduce){.box{backdrop-filter:none;background:var(--bg)}}\n@media(forced-colors:active){\n  .box{background:Canvas; color:CanvasText}\n  .toggle input,input[type=range]{appearance:auto}\n  .toggle input::before{display:none}\n  button[aria-pressed=true] {outline:2px solid Highlight}\n}";
+// Only the wallpaper moves. Watch the shell split, never the conversation's contents.
+function mountSidebars({prism, signal}) {
+  const html = document.documentElement;
+  const forced = matchMedia('(forced-colors: active)');
+  const main = prism ? '[data-app-shell-main-pane]' : '[data-app-shell-main-surface]';
+  const right = prism ? 'aside[data-app-shell-focus-area="right-panel"]' : '[data-shittim-pane="right"]';
+  // A dialog may temporarily hide #root from assistive technology without
+  // removing either pane from the layout.
+  const hidden = '[hidden],[inert]:not(#root),[aria-hidden="true"]:not(#root),[data-app-shell-active-page="false"]';
+  const active = () => html.dataset.shittimSidebar === 'focus' && !forced.matches &&
+    html.dataset.codexPrismWallpaper === '1' && html.dataset.codexPrismEnabled === '1';
+  let layer, panes = [], pending = 0;
+  const sizes = new ResizeObserver(position);
+  const tree = new MutationObserver(changes=>{
+    if (panes.length) return schedule();
+    // During boot or on a page without a split, only react to a new shell.
+    for (const change of changes) for (const n of change.addedNodes) {
+      if (n.nodeType===1 && (n.matches(main) || n.querySelector(main))) return schedule();
+    }
+  });
+  const flags = new MutationObserver(schedule);
+
+  function shift(px) {
+    if (!layer) return;
+    const key = '--sh-avoid-x';
+    if (!px) layer.style.removeProperty(key);
+    else if (layer.style.getPropertyValue(key) !== -px+'px') layer.style.setProperty(key,-px+'px');
+    layer.toggleAttribute('data-shittim-offset',!!px);
+  }
+  function position() {
+    if (!layer || !active()) return shift(0);
+    const area = layer.getBoundingClientRect();
+    const panel = panes.find(n => n.matches(right) && !n.closest(hidden) &&
+      n.checkVisibility({visibilityProperty:true}) && n.offsetWidth > 0);
+    if (!panel || area.width < 880 || html.style.getPropertyValue('--codex-prism-fit') === 'contain') {
+      return shift(0);
+    }
+    const split = panel.getBoundingClientRect().left;
+    const center = panes.find(n => n.matches(main) && !n.closest(hidden) && n.offsetWidth > 0);
+    const available = split - (center?.getBoundingClientRect().left ?? area.left);
+    // Don't put the face in the middle of a narrow editor or a full-width overlay.
+    if (available < Math.max(535, area.height * .6)) return shift(0);
+    // Original 1672×941 artwork, right-aligned and scaled to cover the actual layer.
+    // Leave the head and halo inside the gutter, not under the pane's border.
+    const width = Math.max(area.width, area.height * 1672 / 941);
+    const face = width * (html.dataset.codexPrismTheme === 'light' ? .155 : .128);
+    const inset = Math.min(face, Math.max(width * (prism ? .065 : .1), (available - 780) / 4));
+    const pos = html.style.getPropertyValue('--codex-prism-pos') || 'right';
+    const crop = (width-area.width) * (pos==='right' ? 0 : pos==='left' ? 1 : .5);
+    shift(Math.max(0, Math.round(area.right - split - Math.max(0, face - inset - crop))));
+  }
+  function refresh() {
+    pending = 0;
+    tree.disconnect();
+    sizes.disconnect();
+    panes = [];
+    const next = active() ? document.getElementById('codex-prism-wallpaper-layer') : null;
+    if (layer !== next) shift(0);
+    layer = next;
+    if (!html.hasAttribute('data-shittim-sidebar')) html.removeAttribute('data-shittim-framed');
+    if (!layer) return;
+    const root = document.getElementById('root');
+    panes = [...(root?.querySelectorAll(main + ',' + right) || [])];
+    // Prism can start before React mounts its first pane. Once mounted, watch
+    // additions only along its ancestor path (the right panel is a sibling).
+    if (!panes.length) tree.observe(root || document.body,{childList:true,subtree:true});
+    const seen = new Set();
+    for (const pane of panes) {
+      sizes.observe(pane);
+      for (let n=pane; n && !seen.has(n); n=n.parentElement) {
+        seen.add(n);
+        tree.observe(n,{childList:n!==pane,attributes:true,
+          attributeFilter:['data-app-shell-active-page','hidden','inert','aria-hidden']});
+        if (n===root) break;
+      }
+    }
+    sizes.observe(layer);
+    position();
+    // Skip the transition on the first paint, including a refresh with a saved layout.
+    if (!html.hasAttribute('data-shittim-framed')) requestAnimationFrame(()=>{
+      if (!signal.aborted && active()) html.setAttribute('data-shittim-framed','');
+    });
+  }
+  function schedule() {
+    if (!pending && !signal.aborted) pending = requestAnimationFrame(refresh);
+  }
+  flags.observe(html,{attributes:true,attributeFilter:[
+    'data-shittim-sidebar','data-codex-prism-theme','data-codex-prism-wallpaper','data-codex-prism-enabled'
+  ]});
+  forced.addEventListener('change',schedule,{signal});
+  signal.addEventListener('abort',()=>{
+    cancelAnimationFrame(pending);
+    flags.disconnect(); tree.disconnect(); sizes.disconnect();
+    html.removeAttribute('data-shittim-framed');
+    shift(0);
+  },{once:true});
+  refresh();
+}
 // Same controls and validation on the app:// renderer and the standalone picker.
 // Only the edited values are stored. Unedited controls inherit Prism/installer settings.
 function mountShittim({prism, signal, wallpapers, onEffects}) {
@@ -88,17 +186,26 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const opaque = matchMedia('(prefers-reduced-transparency: reduce)');
   const listen = (target, event, fn, options) => target?.addEventListener(event, fn, {signal,...options});
   const titles = {auto:'自动', blue:'阿罗娜蓝', violet:'普拉娜紫', mint:'薄荷绿', rose:'樱花粉'};
+  const sideLabels = {focus:'人物避让', mist:'整栏磨砂', clear:'清透折叠'};
+  const sideHints = {
+    focus:'展开右侧栏时，人物向左避让。窄窗口保留原构图。',
+    mist:'保持原构图，降低底色浓度，让两侧透出柔和的背景。',
+    clear:'默认关闭侧栏模糊。点摘要分组标题可折叠或展开。'
+  };
   const trailLabels = {off:'关闭', drag:'按住拖动', always:'移动即亮'};
   const baseline = {
     palette:'auto', blur:16, wall:0, panel:88, bubble:88, veil:60, grid:7,
     enabled:true, lightweight:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
     scale:100, opacity:100, speed:100, rings:2, shards:4, round:0, bloom:1.7,
-    life:300, width:2.7, spacing:108
+    life:300, width:2.7, spacing:108,
+    sidebar:'focus', sideOpacity:88, sideBlur:16, sideAccent:100
   };
   const sliders = {
     blur:['局部毛玻璃',0,32,1,' px'], wall:['壁纸模糊',0,18,1,' px'],
     panel:['面板不透明度',30,100,1,'%'], bubble:['气泡不透明度',30,100,1,'%'],
     veil:['阅读遮罩',0,95,1,'%'], grid:['侧栏网格',0,25,1,'%'],
+    sideOpacity:['侧栏不透明度',30,100,1,'%'], sideBlur:['侧栏毛玻璃',0,32,1,' px'],
+    sideAccent:['装饰强度',0,100,1,'%'],
     scale:['整体大小',40,200,5,'%'], opacity:['光效不透明度',5,100,1,'%'],
     bloom:['辉光强度',0,4,.1,''], speed:['点击速度',25,250,5,'%'],
     rings:['光环数量',0,8,1,''], shards:['点击碎片',0,32,1,''],
@@ -112,6 +219,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       if (!Object.hasOwn(baseline,name)) throw new Error('field');
       let ok = typeof v === typeof baseline[name];
       if (name === 'palette') ok &&= Object.hasOwn(titles,v);
+      else if (name === 'sidebar') ok &&= Object.hasOwn(sideLabels,v);
       else if (name === 'trail') ok &&= Object.hasOwn(trailLabels,v);
       else if (name === 'color') ok &&= /^#[0-9a-f]{6}$/i.test(v);
       else if (Object.hasOwn(sliders,name)) {
@@ -200,9 +308,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       tab.setAttribute('aria-pressed',String(n===i));
       page.hidden=n!==i;
     });
-    testPad.hidden=i===3;
+    testPad.hidden=!share.hidden || !side.hidden;
     scroll.scrollTop=0;
-    if (i===3) syncCode();
+    if (!share.hidden) syncCode();
   }
   function pane(title){
     const index=panels.length;
@@ -240,7 +348,11 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     for (const [id,label] of Object.entries(items)) {
       const b=button(label,()=>set(key,id));
       b.dataset.value=id;
-      if (key==='palette') {
+      if (key==='sidebar') {
+        const sketch=el('i');
+        sketch.setAttribute('aria-hidden','true');
+        b.prepend(sketch);
+      } else if (key==='palette') {
         const dot=el('i');
         if(id!=='auto') dot.style.background=colorsFor(id,'dark')['--sh-trim'];
         b.prepend(dot);
@@ -250,13 +362,27 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     }
     return group;
   }
-  const appearance=pane('外观'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
+  const appearance=pane('外观'), side=pane('侧栏'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
   const hint=el('p','hint');
   bind('palette',palette=>{
     hint.textContent=palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[palette]+'，明暗和壁纸仍可单独切换。';
   });
   appearance.append(choices('palette',titles), hint, range('blur'), range('wall'),
-    range('panel'),range('bubble'),range('veil'),range('grid'));
+    range('panel'),range('bubble'),range('veil'));
+  const layouts=choices('sidebar',sideLabels), sideHint=el('p','hint');
+  layouts.setAttribute('role','group');
+  layouts.setAttribute('aria-label','左右侧栏布局');
+  sideHint.setAttribute('aria-live','polite');
+  bind('sidebar',value=>{sideHint.textContent=sideHints[value]});
+  const linkage=el('div','linkage'), linkStatus=el('span');
+  const relink=button('恢复联动',()=>{
+    delete overrides.sideOpacity;
+    delete overrides.sideBlur;
+    persist();applySettings();
+  },'reset');
+  linkage.append(linkStatus,relink);
+  side.append(el('h3','','左右侧栏布局'),layouts,sideHint,
+    range('sideOpacity'),range('sideBlur'),linkage,range('sideAccent'),range('grid'));
   const picker=el('input');picker.type='color'; picker.id='color';
   const colorRow=el('label','color','自定义光色');
   const hex=el('span');
@@ -277,8 +403,12 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   code.id='scheme'; code.spellcheck=false; code.setAttribute('aria-label','什亭之匣方案码');
   const prefix='shittim-v1:';
   function syncCode() {
-    // Rendering cost is a device preference. Keep v1 codes portable to older builds.
+    // Preserve v1 codes when no new features are used. Inherited values stay linked on import.
     const {lightweight, ...portable}=current;
+    if (portable.sidebar===baseline.sidebar) delete portable.sidebar;
+    if (portable.sideAccent===baseline.sideAccent) delete portable.sideAccent;
+    if (!Object.hasOwn(overrides,'sideOpacity')) delete portable.sideOpacity;
+    if (!Object.hasOwn(overrides,'sideBlur')) delete portable.sideBlur;
     code.value=prefix+JSON.stringify(portable);
     note.textContent='在另一端打开「方案」，粘贴后应用。包含外观和特效，不含聊天、图片或账户信息。';
   }
@@ -376,7 +506,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     Object.assign(overrides,validate({[name]:value}));
     // A local edit only adds overrides. Host changes and resets re-read inherited CSS.
     persist(); renderSettings({...current,...overrides});
-    if(tabIndex===3) syncCode();
+    if(!share.hidden) syncCode();
   }
   const variant=()=>flags.codexPrismTheme==='light'?'light':'dark';
   let layer;
@@ -414,6 +544,10 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   }
   function renderSettings(s) {
     const prev=current;
+    const ownOpacity=Object.hasOwn(overrides,'sideOpacity'), ownBlur=Object.hasOwn(overrides,'sideBlur');
+    const density = s.sidebar==='clear' ? .68 : s.sidebar==='mist' ? .82 : 1;
+    if (!ownOpacity) s.sideOpacity=Math.max(30,Math.round(s.panel*density));
+    if (!ownBlur) s.sideBlur=s.sidebar==='clear' ? 0 : s.blur;
     current=s;
     const mode=variant();
     const colors=colorsFor(s.palette,mode);
@@ -423,6 +557,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     const vars={...colors, '--sh-live-blur':s.blur+'px', '--sh-filter':s.blur?'var(--sh-pane-filter)':'none',
       '--sh-grid-alpha':s.grid+'%', '--sh-wall':s.wall+'px', '--sh-wall-filter':s.wall?'blur('+s.wall+'px)':'none'};
     if (Object.hasOwn(overrides,'panel')) vars['--sh-live-panel']=s.panel+'%';
+    if (ownOpacity || s.sidebar!=='focus') vars['--sh-live-side-opacity']=s.sideOpacity+'%';
+    if (ownBlur || s.sidebar==='clear') vars['--sh-live-side-blur']=s.sideBlur+'px';
+    vars['--sh-side-accent']=s.sideAccent+'%';
     if (Object.hasOwn(overrides,'bubble')) vars['--sh-live-bubble']=s.bubble+'%';
     if (Object.hasOwn(overrides,'veil')) vars['--sh-veil']=s.veil+'%';
     const rules=enabled ? '@media (forced-colors: none) {html[data-shittim-live] {\n' +
@@ -431,16 +568,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     html.toggleAttribute('data-shittim-live',enabled);
     html.toggleAttribute('data-shittim-soften',soften);
     html.toggleAttribute('data-shittim-clear',themeActive && !s.blur);
+    html.toggleAttribute('data-shittim-side-clear',enabled && !s.sideBlur);
+    if (!enabled) delete flags.shittimSidebar;
+    else if (flags.shittimSidebar!==s.sidebar) flags.shittimSidebar=s.sidebar;
     const state=s.enabled?'on':'off';
     if (!enabled) delete flags.shittimFx;
     else if (flags.shittimFx!==state) flags.shittimFx=state;
     const effective={...s,color:s.syncColor?colors['--sh-fx']:s.color};
     onEffects(effective);
-    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled)) {
-      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
+    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled || prev?.sidebar!==s.sidebar)) {
+      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette,sidebar:s.sidebar}}));
     }
     if (host.dataset.variant!==mode) host.dataset.variant=mode;
     binds.forEach(fn=>fn(effective));
+    const follow=s.sidebar==='focus'?'「外观」':'布局预设';
+    setText(linkStatus,ownOpacity ? (ownBlur?'两项均已独立调节':'仅毛玻璃跟随'+follow)
+      : (ownBlur?'仅不透明度跟随'+follow:'两项均跟随'+follow));
+    relink.toggleAttribute('disabled',!ownOpacity && !ownBlur);
     const paused=quiet.matches || flags.reducedMotion==='true' || flags.codexPrismReduceCodexMotion==='1' ||
       ['off','reduced'].includes(flags.codexPrismMotion);
     const warning=!themeActive?'开启主题壁纸后可试用':paused?'已按动效设置暂停':!s.enabled?'光效已暂停':
@@ -458,7 +602,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   signal.addEventListener('abort',()=>{
     railObserver.disconnect();observer.disconnect();
     entry.remove();host.remove();live.remove();
-    for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx']) delete flags[key];
+    for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx','shittimSidebar','shittimSideClear']) delete flags[key];
   },{once:true});
   selectTab(0);
   applySettings();
@@ -944,7 +1088,8 @@ function startEffects() {
     rootObserver.disconnect();
     release();
   }, {once:true});
-  const studio = mountShittim({prism, signal, wallpapers, onEffects: updateEffects});
+  mountShittim({prism, signal, wallpapers, onEffects: updateEffects});
+  mountSidebars({prism, signal});
 }
 function loadEngine() {
 //#region src/engine-shared.js

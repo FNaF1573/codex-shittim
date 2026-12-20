@@ -36,7 +36,10 @@ test('the offline picker follows the system, copies the actual theme codes and s
     assert.deepEqual(palette, [theme.ink,theme.accent,theme.surface]);
   }
   async function render(file) {
-    await page.locator('.cp-wp-media').evaluate(img=>img.decode());
+    await page.locator('.cp-wp-media').evaluate(async img=>{
+      await img.decode();
+      await Promise.allSettled(img.getAnimations().map(a=>a.finished));
+    });
     await page.evaluate(()=>document.fonts.ready);
     const overflow = await page.evaluate(() => [...document.querySelectorAll('html,#root,pre,section,.mast,aside')].filter(
       el => el.scrollWidth > el.clientWidth+1 || (el.tagName !== 'HTML' && el.scrollHeight > el.clientHeight+1)
@@ -68,4 +71,57 @@ test('the offline picker follows the system, copies the actual theme codes and s
   await page.click('#closeGuide');
   assert.equal(await page.locator('dialog').isVisible(),false);
   assert.deepEqual(errors,[]);
+});
+
+test('preview opens both panes, folds secondary groups, and keeps the summary accessible on mobile',async t=>{
+  const browser=await chromium.launch({channel:'msedge',headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:'dark',reducedMotion:'reduce'});
+  page.setDefaultTimeout(4000);
+  await page.goto(new URL('../index.html',import.meta.url).href);
+  const panel=page.locator('#summaryPanel');
+  const toggle=page.locator('#toggleSummary');
+  const shifted=page.locator('[data-shittim-offset]');
+  const layout=async name=>{
+    await page.click('#customize');
+    const studio=page.locator('#shittim-studio');
+    await studio.getByRole('button',{name:'侧栏',exact:true}).click();
+    await studio.getByRole('button',{name,exact:true}).click();
+    await page.keyboard.press('Escape');
+  };
+  const capture=async name=>{
+    if (shots) await page.screenshot({path:join(shots,'sidebar-'+name+'.png')});
+  };
+  await shifted.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('.cp-wp-media').evaluate(n=>getComputedStyle(n).transitionDuration),'0s');
+  await capture('focus');
+  await page.click('#closeSummary');
+  await shifted.waitFor({state:'detached'});
+  assert.equal(await panel.isVisible(),false);
+  await toggle.click();
+  await shifted.waitFor();
+  await layout('整栏磨砂');
+  await shifted.waitFor({state:'detached'});
+  assert.match(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),/16px/);
+  await capture('mist');
+  await layout('清透折叠');
+  assert.equal(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),'none');
+  assert.equal(await panel.locator('details[data-secondary][open]').count(),0);
+  await capture('clear');
+  const group=panel.locator('details[data-secondary]').first();
+  await group.locator('summary').press('Enter');
+  assert.equal(await group.evaluate(n=>n.open),true);
+  await layout('人物避让');
+  await shifted.waitFor();
+  assert.equal(await panel.locator('details[data-secondary][open]').count(),3);
+  for (const width of [1024,820,390,320]) {
+    await page.setViewportSize({width,height:700});
+    if (await panel.isHidden()) await toggle.click();
+    assert.equal(await panel.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=innerWidth),true);
+    if (width<880) await shifted.waitFor({state:'detached'});
+    await panel.locator('summary').first().press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    assert.equal(await toggle.evaluate(n=>document.activeElement===n),true);
+  }
 });

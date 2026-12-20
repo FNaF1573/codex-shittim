@@ -26,6 +26,7 @@ const result = [
   'const swatches = ' + JSON.stringify(swatches) + ';',
   colorsFor.toString().replaceAll('\r\n','\n'),
   'const studioStyle = ' + JSON.stringify(read('src/studio.css')) + ';',
+  read('src/sidebars.js'),
   read('src/studio.js'),
   read('src/light-effects.js'),
   read('src/click-host.js'),

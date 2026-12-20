@@ -8,17 +8,26 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const opaque = matchMedia('(prefers-reduced-transparency: reduce)');
   const listen = (target, event, fn, options) => target?.addEventListener(event, fn, {signal,...options});
   const titles = {auto:'自动', blue:'阿罗娜蓝', violet:'普拉娜紫', mint:'薄荷绿', rose:'樱花粉'};
+  const sideLabels = {focus:'人物避让', mist:'整栏磨砂', clear:'清透折叠'};
+  const sideHints = {
+    focus:'展开右侧栏时，人物向左避让。窄窗口保留原构图。',
+    mist:'保持原构图，降低底色浓度，让两侧透出柔和的背景。',
+    clear:'默认关闭侧栏模糊。点摘要分组标题可折叠或展开。'
+  };
   const trailLabels = {off:'关闭', drag:'按住拖动', always:'移动即亮'};
   const baseline = {
     palette:'auto', blur:16, wall:0, panel:88, bubble:88, veil:60, grid:7,
     enabled:true, lightweight:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
     scale:100, opacity:100, speed:100, rings:2, shards:4, round:0, bloom:1.7,
-    life:300, width:2.7, spacing:108
+    life:300, width:2.7, spacing:108,
+    sidebar:'focus', sideOpacity:88, sideBlur:16, sideAccent:100
   };
   const sliders = {
     blur:['局部毛玻璃',0,32,1,' px'], wall:['壁纸模糊',0,18,1,' px'],
     panel:['面板不透明度',30,100,1,'%'], bubble:['气泡不透明度',30,100,1,'%'],
     veil:['阅读遮罩',0,95,1,'%'], grid:['侧栏网格',0,25,1,'%'],
+    sideOpacity:['侧栏不透明度',30,100,1,'%'], sideBlur:['侧栏毛玻璃',0,32,1,' px'],
+    sideAccent:['装饰强度',0,100,1,'%'],
     scale:['整体大小',40,200,5,'%'], opacity:['光效不透明度',5,100,1,'%'],
     bloom:['辉光强度',0,4,.1,''], speed:['点击速度',25,250,5,'%'],
     rings:['光环数量',0,8,1,''], shards:['点击碎片',0,32,1,''],
@@ -32,6 +41,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       if (!Object.hasOwn(baseline,name)) throw new Error('field');
       let ok = typeof v === typeof baseline[name];
       if (name === 'palette') ok &&= Object.hasOwn(titles,v);
+      else if (name === 'sidebar') ok &&= Object.hasOwn(sideLabels,v);
       else if (name === 'trail') ok &&= Object.hasOwn(trailLabels,v);
       else if (name === 'color') ok &&= /^#[0-9a-f]{6}$/i.test(v);
       else if (Object.hasOwn(sliders,name)) {
@@ -120,9 +130,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       tab.setAttribute('aria-pressed',String(n===i));
       page.hidden=n!==i;
     });
-    testPad.hidden=i===3;
+    testPad.hidden=!share.hidden || !side.hidden;
     scroll.scrollTop=0;
-    if (i===3) syncCode();
+    if (!share.hidden) syncCode();
   }
   function pane(title){
     const index=panels.length;
@@ -160,7 +170,11 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     for (const [id,label] of Object.entries(items)) {
       const b=button(label,()=>set(key,id));
       b.dataset.value=id;
-      if (key==='palette') {
+      if (key==='sidebar') {
+        const sketch=el('i');
+        sketch.setAttribute('aria-hidden','true');
+        b.prepend(sketch);
+      } else if (key==='palette') {
         const dot=el('i');
         if(id!=='auto') dot.style.background=colorsFor(id,'dark')['--sh-trim'];
         b.prepend(dot);
@@ -170,13 +184,27 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     }
     return group;
   }
-  const appearance=pane('外观'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
+  const appearance=pane('外观'), side=pane('侧栏'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
   const hint=el('p','hint');
   bind('palette',palette=>{
     hint.textContent=palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[palette]+'，明暗和壁纸仍可单独切换。';
   });
   appearance.append(choices('palette',titles), hint, range('blur'), range('wall'),
-    range('panel'),range('bubble'),range('veil'),range('grid'));
+    range('panel'),range('bubble'),range('veil'));
+  const layouts=choices('sidebar',sideLabels), sideHint=el('p','hint');
+  layouts.setAttribute('role','group');
+  layouts.setAttribute('aria-label','左右侧栏布局');
+  sideHint.setAttribute('aria-live','polite');
+  bind('sidebar',value=>{sideHint.textContent=sideHints[value]});
+  const linkage=el('div','linkage'), linkStatus=el('span');
+  const relink=button('恢复联动',()=>{
+    delete overrides.sideOpacity;
+    delete overrides.sideBlur;
+    persist();applySettings();
+  },'reset');
+  linkage.append(linkStatus,relink);
+  side.append(el('h3','','左右侧栏布局'),layouts,sideHint,
+    range('sideOpacity'),range('sideBlur'),linkage,range('sideAccent'),range('grid'));
   const picker=el('input');picker.type='color'; picker.id='color';
   const colorRow=el('label','color','自定义光色');
   const hex=el('span');
@@ -197,8 +225,12 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   code.id='scheme'; code.spellcheck=false; code.setAttribute('aria-label','什亭之匣方案码');
   const prefix='shittim-v1:';
   function syncCode() {
-    // Rendering cost is a device preference. Keep v1 codes portable to older builds.
+    // Preserve v1 codes when no new features are used. Inherited values stay linked on import.
     const {lightweight, ...portable}=current;
+    if (portable.sidebar===baseline.sidebar) delete portable.sidebar;
+    if (portable.sideAccent===baseline.sideAccent) delete portable.sideAccent;
+    if (!Object.hasOwn(overrides,'sideOpacity')) delete portable.sideOpacity;
+    if (!Object.hasOwn(overrides,'sideBlur')) delete portable.sideBlur;
     code.value=prefix+JSON.stringify(portable);
     note.textContent='在另一端打开「方案」，粘贴后应用。包含外观和特效，不含聊天、图片或账户信息。';
   }
@@ -296,7 +328,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     Object.assign(overrides,validate({[name]:value}));
     // A local edit only adds overrides. Host changes and resets re-read inherited CSS.
     persist(); renderSettings({...current,...overrides});
-    if(tabIndex===3) syncCode();
+    if(!share.hidden) syncCode();
   }
   const variant=()=>flags.codexPrismTheme==='light'?'light':'dark';
   let layer;
@@ -334,6 +366,10 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   }
   function renderSettings(s) {
     const prev=current;
+    const ownOpacity=Object.hasOwn(overrides,'sideOpacity'), ownBlur=Object.hasOwn(overrides,'sideBlur');
+    const density = s.sidebar==='clear' ? .68 : s.sidebar==='mist' ? .82 : 1;
+    if (!ownOpacity) s.sideOpacity=Math.max(30,Math.round(s.panel*density));
+    if (!ownBlur) s.sideBlur=s.sidebar==='clear' ? 0 : s.blur;
     current=s;
     const mode=variant();
     const colors=colorsFor(s.palette,mode);
@@ -343,6 +379,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     const vars={...colors, '--sh-live-blur':s.blur+'px', '--sh-filter':s.blur?'var(--sh-pane-filter)':'none',
       '--sh-grid-alpha':s.grid+'%', '--sh-wall':s.wall+'px', '--sh-wall-filter':s.wall?'blur('+s.wall+'px)':'none'};
     if (Object.hasOwn(overrides,'panel')) vars['--sh-live-panel']=s.panel+'%';
+    if (ownOpacity || s.sidebar!=='focus') vars['--sh-live-side-opacity']=s.sideOpacity+'%';
+    if (ownBlur || s.sidebar==='clear') vars['--sh-live-side-blur']=s.sideBlur+'px';
+    vars['--sh-side-accent']=s.sideAccent+'%';
     if (Object.hasOwn(overrides,'bubble')) vars['--sh-live-bubble']=s.bubble+'%';
     if (Object.hasOwn(overrides,'veil')) vars['--sh-veil']=s.veil+'%';
     const rules=enabled ? '@media (forced-colors: none) {html[data-shittim-live] {\n' +
@@ -351,16 +390,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     html.toggleAttribute('data-shittim-live',enabled);
     html.toggleAttribute('data-shittim-soften',soften);
     html.toggleAttribute('data-shittim-clear',themeActive && !s.blur);
+    html.toggleAttribute('data-shittim-side-clear',enabled && !s.sideBlur);
+    if (!enabled) delete flags.shittimSidebar;
+    else if (flags.shittimSidebar!==s.sidebar) flags.shittimSidebar=s.sidebar;
     const state=s.enabled?'on':'off';
     if (!enabled) delete flags.shittimFx;
     else if (flags.shittimFx!==state) flags.shittimFx=state;
     const effective={...s,color:s.syncColor?colors['--sh-fx']:s.color};
     onEffects(effective);
-    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled)) {
-      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
+    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled || prev?.sidebar!==s.sidebar)) {
+      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette,sidebar:s.sidebar}}));
     }
     if (host.dataset.variant!==mode) host.dataset.variant=mode;
     binds.forEach(fn=>fn(effective));
+    const follow=s.sidebar==='focus'?'「外观」':'布局预设';
+    setText(linkStatus,ownOpacity ? (ownBlur?'两项均已独立调节':'仅毛玻璃跟随'+follow)
+      : (ownBlur?'仅不透明度跟随'+follow:'两项均跟随'+follow));
+    relink.toggleAttribute('disabled',!ownOpacity && !ownBlur);
     const paused=quiet.matches || flags.reducedMotion==='true' || flags.codexPrismReduceCodexMotion==='1' ||
       ['off','reduced'].includes(flags.codexPrismMotion);
     const warning=!themeActive?'开启主题壁纸后可试用':paused?'已按动效设置暂停':!s.enabled?'光效已暂停':
@@ -378,7 +424,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   signal.addEventListener('abort',()=>{
     railObserver.disconnect();observer.disconnect();
     entry.remove();host.remove();live.remove();
-    for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx']) delete flags[key];
+    for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx','shittimSidebar','shittimSideClear']) delete flags[key];
   },{once:true});
   selectTab(0);
   applySettings();

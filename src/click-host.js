@@ -193,5 +193,6 @@ function startEffects() {
     rootObserver.disconnect();
     release();
   }, {once:true});
-  const studio = mountShittim({prism, signal, wallpapers, onEffects: updateEffects});
+  mountShittim({prism, signal, wallpapers, onEffects: updateEffects});
+  mountSidebars({prism, signal});
 }

@@ -77,6 +77,37 @@ nav [aria-pressed=true]::after {content:""; position:absolute; height:3px; width
 .palette button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
 .palette button[aria-pressed=true]::after {content:"✓";margin-left:auto; font-weight:bold}
 .palette button:not([aria-pressed=true]):hover {border-color:var(--edge)}
+.sidebar {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+.sidebar button {
+  display:grid; justify-items:center; gap:5px; padding:9px 0 7px;
+  font-size:13px; color:var(--muted); border:1px solid var(--edge);
+}
+.sidebar button[aria-pressed=true] {background:var(--wash); color:var(--accent); border-color:currentColor}
+/* Miniatures show the wallpaper subject in relation to the two panes. */
+.sidebar i {
+  --x:65%;
+  width:min(58px,88%); height:32px; border:1px solid var(--edge); border-radius:5px;
+  background:
+    linear-gradient(90deg,var(--edge) 22%,transparent 22% 78%,var(--edge) 78%),
+    radial-gradient(circle at var(--x) 42%,currentColor 3px,transparent 3.5px),
+    radial-gradient(ellipse 7px 10px at var(--x) 86%,currentColor 87%,transparent),
+    var(--solid);
+}
+.sidebar [data-value=mist] i {
+  background:
+    linear-gradient(90deg,var(--edge) 24%,transparent 24% 76%,var(--edge) 76%),
+    radial-gradient(ellipse 9px 14px at 85% 60%,currentColor,transparent),var(--solid);
+}
+.sidebar [data-value=clear] i {
+  --x:84%;
+  background-size:100% 4px,auto,auto,auto;
+  background-repeat:space,repeat,repeat,repeat;
+}
+.linkage {
+  display:flex; align-items:center; justify-content:space-between;
+  color:var(--muted); font-size:12px; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--edge);
+}
+.linkage button:disabled {background:none; color:var(--muted); opacity:.65; cursor:default}
 .hint, .note, footer {color:var(--muted); font-size:12px;line-height:1.65}
 .hint {margin:10px 0 8px}
 .note {margin:12px 0}

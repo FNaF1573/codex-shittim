@@ -105,6 +105,125 @@ async function desktopFixture(t, motionLevel) {
   return fixture;
 }
 
+test('docked navigation and summary share glass, preserve native toggles and track the live split', async t => {
+  const {page, errors, config} = await desktopFixture(t, 'off');
+  // Current desktop structure. Mount after boot, like a conversation restored by React.
+  await page.addStyleTag({content:`
+    [data-app-shell-workspace-row], .split {display:flex;height:100%;min-width:0}
+    .split {flex:1}
+    [data-app-shell-main-pane] {min-width:0;flex:1;display:flex;flex-direction:column}
+    #app-shell-sidebar, #right {position:relative;flex:none;pointer-events:auto}
+    #app-shell-sidebar h2 {font-size:14px}
+    #app-shell-sidebar {width:238px}
+    #right {width:310px;padding:0}
+    #right > div {background:var(--app-shell-panel-background, #211939);height:100%}
+    #right h2 {margin:0;padding:12px 20px;font-size:16px}
+    [data-summary-panel-variant] {height:calc(100% - 65px);overflow:auto}
+    [data-summary-panel-variant] section {display:block;padding:10px 0 16px}
+    .sticky {position:sticky;top:8px;z-index:10;display:flex;align-items:center;padding-left:20px;height:32px}
+    #right button {min-height:0}
+    .sticky,.sticky::before {background:var(--cp-bg)}
+    .sticky::before,.sticky::after {content:"";position:absolute;inset:-8px 0 100%}
+    .sticky::after {inset:100% 0 -8px;height:8px;background:linear-gradient(var(--cp-bg),transparent)}
+    #right [data-slot] {padding:5px 20px}
+  `});
+  await page.evaluate(()=>{
+    const frame=document.querySelector('[data-app-shell-frame]');
+    const left=frame.querySelector('aside');
+    left.id='app-shell-sidebar';
+    left.removeAttribute('data-app-shell-left-panel-appearance');
+    left.querySelector('.label').outerHTML='<div data-app-action-sidebar-section-heading="Projects"><h2><button data-app-action-sidebar-section-toggle aria-expanded="true">项目</button></h2></div>';
+    const surface=frame.querySelector('[data-app-shell-main-surface]');
+    frame.setAttribute('data-app-shell-workspace-row','');
+    const pane=document.createElement('div'), split=document.createElement('div');
+    pane.setAttribute('data-app-shell-main-pane','');
+    pane.append(...surface.childNodes);
+    split.className='split';
+    split.append(pane);
+    surface.append(split);
+    const right=document.createElement('aside');
+    right.id='right';
+    right.setAttribute('data-app-shell-focus-area','right-panel');
+    right.innerHTML='<div><h2 class="truncate ps-5">摘要</h2><div data-summary-panel-variant="summary">' +
+      ['更改','输出内容','侧边聊天','子智能体','后台进程','来源'].map((label,i)=>
+        '<section role="presentation"><header class="sticky top-2"><button aria-expanded="true"><span class="truncate">'+label+'</span></button></header>' +
+        '<div data-slot="thread-summary-panel-item">'+['夏莱 · main','greeting.ts','调整问候语','全部完成','npm test','AGENTS.md'][i]+'</div></section>'
+      ).join('')+'</div></div>';
+    right.querySelector('button').onclick=e=>{
+      const b=e.currentTarget;
+      b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')==='false'));
+    };
+    split.append(right);
+  });
+  const right=page.locator('#right');
+  const media=page.locator('img.cp-wp-media');
+  const header=right.locator('header').first();
+  const shift=()=>media.evaluate(n=>parseFloat(getComputedStyle(n).translate)||0);
+  const glass=()=>page.locator('#app-shell-sidebar,#right').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n,'::before').backdropFilter));
+  const waitShift=async threshold=>page.waitForFunction(x=>
+    parseFloat(getComputedStyle(document.querySelector('.cp-wp-media')).translate)<x,threshold);
+  await waitShift(-180);
+  const start=await shift();
+  const filters=await glass();
+  assert.match(filters[0],/blur\(16px\)/);
+  assert.equal(filters[0],filters[1]);
+  assert.equal(await right.evaluate(n=>getComputedStyle(n.firstElementChild).backgroundColor),'rgba(0, 0, 0, 0)');
+  for (const locator of [header,page.locator('[data-app-action-sidebar-section-toggle]')]) {
+    assert.match(await locator.evaluate(n=>getComputedStyle(n).backgroundImage),/linear-gradient/);
+  }
+  const before=()=>header.evaluate(n=>getComputedStyle(n,'::before').backgroundColor);
+  assert.equal(await before(),'rgba(0, 0, 0, 0)');
+  assert.equal(await header.evaluate(n=>getComputedStyle(n,'::after').content),'none');
+  if (process.env.SHITTIM_PREVIEWS) {
+    mkdirSync(process.env.SHITTIM_PREVIEWS,{recursive:true});
+    await page.screenshot({path:join(process.env.SHITTIM_PREVIEWS,'prism-summary.png')});
+  }
+  await right.evaluate(n=>n.style.width='390px');
+  await waitShift(start-70);
+  // Only a header actually stuck at the scrollport edge should become opaque.
+  await right.locator('[data-summary-panel-variant]').evaluate(box=>{
+    box.style.height='200px';
+    box.scrollTop=20;
+  });
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#right header'),'::before').backgroundColor!=='rgba(0, 0, 0, 0)');
+  await header.locator('button').click();
+  await page.keyboard.press('Alt+Shift+S');
+  const studio=page.locator('#shittim-studio');
+  const tab=name=>studio.getByRole('button',{name,exact:true}).click();
+  await tab('侧栏');
+  await tab('整栏磨砂');
+  await page.waitForSelector('[data-shittim-offset]',{state:'detached'});
+  assert.equal(await shift(),0);
+  await tab('清透折叠');
+  assert.deepEqual(await glass(),['none','none']);
+  assert.equal(await header.locator('button').getAttribute('aria-expanded'),'false');
+  await studio.locator('#sideBlur').press('End');
+  assert.ok((await glass()).every(f=>f.includes('32px')));
+  await tab('人物避让');
+  await waitShift(-180);
+  await page.locator('html').evaluate(n=>n.dataset.codexPrismPerfMode='performance');
+  assert.deepEqual(await glass(),['none','none']);
+  await page.locator('html').evaluate(n=>delete n.dataset.codexPrismPerfMode);
+  await page.emulateMedia({forcedColors:'active'});
+  await page.waitForSelector('[data-shittim-offset]',{state:'detached'});
+  await page.emulateMedia({forcedColors:'none'});
+  await waitShift(-180);
+  await right.evaluate(n=>n.inert=true);
+  await page.waitForSelector('[data-shittim-offset]',{state:'detached'});
+  await right.evaluate(n=>n.inert=false);
+  await waitShift(-180);
+  await page.setViewportSize({width:990,height:750});
+  await page.waitForSelector('[data-shittim-offset]',{state:'detached'});
+  await page.setViewportSize({width:1536,height:864});
+  await waitShift(-180);
+  await page.evaluate(c=>window.__codexPrismApplyHostState(c,false),
+    normalizeConfig({...config,wallpaper:{enabled:true,scene:'aurora'}}));
+  await page.waitForSelector('[data-shittim-offset],html[data-shittim-sidebar]',{state:'detached'});
+  await page.evaluate(()=>window.__codexPrismDispose());
+  assert.equal(await page.locator('[data-shittim-framed],[data-shittim-offset],html[data-shittim-side-clear]').count(),0);
+  assert.deepEqual(errors,[]);
+});
+
 test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
   const { page, errors, file, arona, config } = await desktopFixture(t, 'off');
   const media = page.locator('img.cp-wp-media');

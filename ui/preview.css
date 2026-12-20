@@ -123,13 +123,14 @@ html[data-codex-prism-wallpaper="0"] .cp-wp-media { display: none; }
 }
 [data-app-shell-frame] { display: flex; height: 100%; }
 aside { display: flex; flex-direction: column; flex: 0 0 clamp(195px, 19%, 252px); padding: 0 12px 14px; background: var(--cp-side); }
+aside[hidden] { display: none; }
 .bar { gap: 14px; padding: 0 12px; height: 54px; flex: none; }
 .bar svg { width: 17px; }
 .bar svg:first-child { margin-right: 7px; }
 .forward { transform: rotate(180deg); opacity: .5; }
 .navrow, .sidebar-item { min-height: clamp(31px, 4.3vh, 40px); padding: 0 12px; gap: 10px; font-size: .93em; }
 .navrow svg { width: 17px; color: var(--dim); }
-.label { margin-top: 15px; color: var(--dim); font-size: .85em; justify-content: space-between; }
+.label { margin-top: 15px; padding-left: 14px; color: var(--dim); font-size: .85em; justify-content: space-between; }
 .sidebar-item { justify-content: space-between; padding-left: 25px; font-size: .88em; white-space: nowrap; }
 .sidebar-item[data-app-action-sidebar-thread-selected] { background: var(--cp-line); border-radius: 8px; }
 .sidebar-item small { color: var(--dim); }
@@ -143,6 +144,47 @@ aside { display: flex; flex-direction: column; flex: 0 0 clamp(195px, 19%, 252px
   --inset: clamp(28px, 7%, 94px);
   --column: 58%;
 }
+#toggleSummary, #closeSummary {
+  width: 32px; min-height: 32px; flex: none; margin-left: auto; border-radius: 7px; pointer-events: auto;
+}
+#toggleSummary svg, #closeSummary svg { margin: 0; }
+#toggleSummary svg { transform: scaleX(-1); }
+#toggleSummary[aria-expanded=true], #toggleSummary:hover, #closeSummary:hover {
+  background: var(--cp-line); color: var(--cp-tint);
+}
+#toggleSummary[aria-expanded=true] + .win { display: none; }
+#summaryPanel {
+  flex-basis: clamp(222px, 20.5%, 292px); padding: 0 clamp(14px, 1.2vw, 18px);
+  pointer-events: auto;
+}
+#summaryPanel .bar { padding: 0; }
+.summary-list {
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  font-size: .88em; padding-bottom: 12px;
+}
+.summary-list details { padding-block: clamp(3px, .68vh, 7px); }
+.summary-list summary, .summary-list [data-shittim-row] { display: flex; align-items: center; gap: 9px; }
+.summary-list summary {
+  cursor: pointer; justify-content: space-between; padding-inline: 14px 6px;
+  min-height: clamp(33px, 4.5vh, 40px); font-weight: 650; color: var(--dim);
+}
+.summary-list summary:focus-visible { outline-offset: -2px; border-radius: 5px; }
+.summary-list svg { width: 16px; height: 16px; }
+.summary-list details:not([open]) summary svg { transform: rotate(-90deg); }
+.summary-list [data-shittim-row] { min-height: clamp(30px, 3.9vh, 35px); padding-inline: 14px 6px; }
+.summary-list small { margin-left: auto; font-weight: 550; }
+.summary-list small:not(.delta) { color: var(--dim); }
+@media (min-width: 960px) {
+  [data-app-shell-main-surface]:has(+ #summaryPanel:not([hidden])) {
+    --inset: 5%; --column: max(63%, 342px);
+  }
+}
+@media (max-width: 959px) {
+  #summaryPanel {
+    position: absolute; inset: 0 0 0 auto; width: min(276px, 96%);
+    box-shadow: -8px 0 32px var(--shadow);
+  }
+}
 /* The sample panel is narrower than a full desktop window. Keep its veil
    aligned with the sample text rather than the centre of the viewport. */
 html[data-codex-prism-enabled="1"][data-codex-prism-wallpaper="1"]:has(> body > #codex-prism-wallpaper-layer > img.cp-wp-media[data-source])
@@ -152,7 +194,7 @@ html[data-codex-prism-enabled="1"][data-codex-prism-wallpaper="1"]:has(> body > 
     linear-gradient(90deg, transparent, var(--sh-wash) 8% 54%, transparent 74%) !important;
 }
 section .bar { padding-inline: 22px; gap: 12px; font-size: .92em; }
-.win { margin-left: auto; gap: 22px; }
+.win { gap: 22px; }
 .win svg { width: 16px; height: 16px; stroke-width: 1.25; }
 .dim, .details, .status { color: var(--dim); }
 article, [data-composer-surface-variant], .status { width: var(--column); margin-left: var(--inset); }
@@ -250,7 +292,7 @@ html[data-shittim-preview] {
   .edition, .sidebar-item small { display: none; }
   .mast { gap: 22px; }
   .switch button, .action, .action.primary { padding-inline: 15px; }
-  aside { flex-basis: 158px; padding-inline: 8px; }
+  [data-app-shell-left-panel-appearance] { flex-basis: 158px; padding-inline: 8px; }
   [data-app-shell-main-surface] { --column: 63%; --inset: 4%; }
   .foot-left { gap: 23px; }
   #colors i { width: 14px; height: 19px; }
@@ -262,7 +304,7 @@ html[data-shittim-preview] {
   .switch { order: 3; width: 100%; }
   .switch button { flex: 1; padding-inline: 3px; }
   h1 { font-size: 30px; }
-  aside, .win { display: none; }
+  [data-app-shell-left-panel-appearance], .win { display: none; }
   .switch { flex-basis:100%; }
   footer { flex-wrap: wrap; gap: 12px; padding-top: 12px; }
   .foot-left, footer .actions { width: 100%; justify-content: space-between; }
