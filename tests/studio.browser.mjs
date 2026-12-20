@@ -45,6 +45,7 @@ test('eight native codes, glass and wallpaper controls, portable schemes, reset 
       const expected=readFileSync(new URL('../themes/'+file+'.txt',import.meta.url),'utf8').trim();
       assert.equal(await page.locator('#code').inputValue(),expected);
       assert.equal(await css('html','--cp-tint'),colorsFor(id,mode)['--cp-tint']);
+      assert.equal(await field('color').inputValue(),colorsFor(id,mode)['--sh-fx']);
       assert.equal(await page.locator('#save').getAttribute('href'),mode==='dark'?'wallpapers/plana.png':'wallpapers/arona.png');
     }
   }
@@ -52,6 +53,7 @@ test('eight native codes, glass and wallpaper controls, portable schemes, reset 
   const composer='[data-composer-surface-variant]';
   await field('blur').press('Home');
   assert.equal(await css(composer,'backdrop-filter'),'none');
+  assert.equal(await css('.box','backdrop-filter'),'none');
   await field('blur').press('End');
   assert.match(await css(composer,'backdrop-filter'),/blur\(32px\)/);
   await field('wall').press('End');
@@ -78,14 +80,20 @@ test('eight native codes, glass and wallpaper controls, portable schemes, reset 
   await tab('应用方案');
   assert.equal(await field('blur').inputValue(),'32');
   const demo=readFileSync(new URL('../docs/studio-preset.txt',import.meta.url),'utf8').trim();
+  await tab('点击');
+  assert.equal(await field('lightweight').isChecked(),true);
+  await field('lightweight').uncheck();
+  await tab('方案');
   await field('scheme').fill(demo);
   await tab('应用方案');
   assert.equal(await field('scheme').inputValue(),demo);
+  assert.equal(await field('lightweight').isChecked(),false,'import keeps the local renderer');
   for (const [id,value] of Object.entries({blur:30,rings:5,shards:18,round:100,life:760,width:4.6})) {
     assert.equal(await field(id).inputValue(),String(value), 'demo slider '+id);
   }
   assert.equal(await studio.locator('[data-value=always]').getAttribute('aria-pressed'),'true');
   await tab('恢复默认');
+  assert.equal(await field('lightweight').isChecked(),true);
   await tab('外观');
   for(const width of [1024,820,390,320]){
     await page.setViewportSize({width,height:650});
@@ -111,6 +119,17 @@ test('effect controls update the live renderer, hover mode, pause and reset',asy
   await studio.locator('.flip').click();
   await tab('点击');
   await shot('click');
+  const edit=await field('speed').evaluate(input=>{
+    const observer=new MutationObserver(()=>{});
+    observer.observe(input.getRootNode(),{attributes:true,childList:true,subtree:true});
+    observer.observe(document.documentElement,{attributeFilter:['data-shittim-fx']});
+    input.value='150';
+    input.dispatchEvent(new Event('input'));
+    const other=observer.takeRecords().filter(r=>!input.parentElement.contains(r.target));
+    observer.disconnect();
+    return [input.parentElement.querySelector('output').value,other.length];
+  });
+  assert.deepEqual(edit,['150%',0],'a slider only updates its own row');
   for(const key of ['scale','opacity','speed','rings','shards','round','bloom']) await field(key).press('End');
   await field('color').fill('#52c0bd');
   assert.equal(await field('syncColor').isChecked(),false);

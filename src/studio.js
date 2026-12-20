@@ -11,7 +11,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const trailLabels = {off:'关闭', drag:'按住拖动', always:'移动即亮'};
   const baseline = {
     palette:'auto', blur:16, wall:0, panel:88, bubble:88, veil:60, grid:7,
-    enabled:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
+    enabled:true, lightweight:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
     scale:100, opacity:100, speed:100, rings:2, shards:4, round:0, bloom:1.7,
     life:300, width:2.7, spacing:108
   };
@@ -103,6 +103,17 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   box.append(header,tabs,scroll,testPad,foot);
   const panels=[], binds=[];
   let tabIndex=0, previous;
+  function bind(key, render) {
+    let last;
+    binds.push(s=>{
+      if (s[key]===last) return;
+      last=s[key];
+      render(last);
+    });
+  }
+  function setText(node, value) {
+    if (node.textContent!==value) node.textContent=value;
+  }
   function selectTab(i) {
     tabIndex=i;
     panels.forEach(({tab,page},n)=>{
@@ -126,7 +137,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     input.setAttribute('role','switch');
     listen(input,'change',()=>set(key,input.checked));
     row.append(input);
-    binds.push(s=>{input.checked=s[key]});
+    bind(key,value=>{input.checked=value});
     return row;
   }
   function range(key) {
@@ -136,10 +147,10 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     label.htmlFor=key;
     output.setAttribute('for',key);
     listen(input,'input',()=>set(key,input.valueAsNumber));
-    binds.push(s=>{
-      input.value=s[key];
-      input.style.setProperty('--fill',(s[key]-min)/(max-min)*100+'%');
-      output.value=s[key]+unit;
+    bind(key,value=>{
+      input.value=value;
+      input.style.setProperty('--fill',(value-min)/(max-min)*100+'%');
+      output.value=value+unit;
     });
     row.append(label,input,output);
     return row;
@@ -154,13 +165,16 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
         if(id!=='auto') dot.style.background=colorsFor(id,'dark')['--sh-trim'];
         b.prepend(dot);
       }
-      binds.push(s=>b.setAttribute('aria-pressed',String(s[key]===id)));
+      bind(key,value=>b.setAttribute('aria-pressed',String(value===id)));
       group.append(b);
     }
     return group;
   }
   const appearance=pane('外观'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
   const hint=el('p','hint');
+  bind('palette',palette=>{
+    hint.textContent=palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[palette]+'，明暗和壁纸仍可单独切换。';
+  });
   appearance.append(choices('palette',titles), hint, range('blur'), range('wall'),
     range('panel'),range('bubble'),range('veil'),range('grid'));
   const picker=el('input');picker.type='color'; picker.id='color';
@@ -168,14 +182,14 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const hex=el('span');
   colorRow.append(hex,picker);
   listen(picker,'input',()=>{overrides.syncColor=false;set('color',picker.value)});
-  binds.push(s=>{
-    const color=s.syncColor?colorsFor(s.palette,variant())['--sh-fx']:s.color;
+  bind('color',color=>{
     picker.value=color;hex.textContent=color.toUpperCase();
   });
   const summary=el('div','summary');
   summary.append(toggleRow('enabled','光效总开关'));
   box.insertBefore(summary,tabs);
-  click.append(toggleRow('click','单击光环与碎片'),toggleRow('syncColor','光色跟随配色'),colorRow,
+  click.append(toggleRow('lightweight','轻量渲染（含拖尾）'),
+    toggleRow('click','单击光环与碎片'),toggleRow('syncColor','光色跟随配色'),colorRow,
     range('scale'),range('opacity'),range('bloom'),range('speed'),range('rings'),range('shards'),range('round'));
   trail.append(el('h3','','触发方式'),choices('trail',trailLabels),range('life'),range('width'),range('spacing'),
     el('p','note','光尾与点击各自开关。大小、光色、辉光和碎片圆度共用「点击」中的参数。'));
@@ -183,7 +197,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   code.id='scheme'; code.spellcheck=false; code.setAttribute('aria-label','什亭之匣方案码');
   const prefix='shittim-v1:';
   function syncCode() {
-    code.value=prefix+JSON.stringify(current);
+    // Rendering cost is a device preference. Keep v1 codes portable to older builds.
+    const {lightweight, ...portable}=current;
+    code.value=prefix+JSON.stringify(portable);
     note.textContent='在另一端打开「方案」，粘贴后应用。包含外观和特效，不含聊天、图片或账户信息。';
   }
   const copy=button('复制方案',async()=>{
@@ -200,7 +216,8 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     try {
       if (source.length>3000 || !source.startsWith(prefix)) throw new Error('scheme');
       const next=read(source.slice(prefix.length));
-      if (!Object.keys(next).length) throw new Error('empty');
+      if (!Object.keys(next).length || Object.hasOwn(next,'lightweight')) throw new Error('scheme');
+      if (Object.hasOwn(overrides,'lightweight')) next.lightweight=overrides.lightweight;
       overrides=next;
     } catch {
       note.textContent='方案码无效，已保留原设置。请粘贴完整的 shittim-v1 方案。';
@@ -277,17 +294,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   }
   function set(name,value) {
     Object.assign(overrides,validate({[name]:value}));
-    persist(); applySettings();
+    // A local edit only adds overrides. Host changes and resets re-read inherited CSS.
+    persist(); renderSettings({...current,...overrides});
     if(tabIndex===3) syncCode();
   }
   const variant=()=>flags.codexPrismTheme==='light'?'light':'dark';
   let layer;
-  const layerObserver=new MutationObserver(applySettings);
+  // Prism can update the root and wallpaper together. Read defaults once per batch.
+  const observer=new MutationObserver(applySettings);
   function applySettings() {
     const next=document.getElementById('codex-prism-wallpaper-layer');
     if (layer!==next) {
-      layerObserver.disconnect();layer=next;
-      if (layer) layerObserver.observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['data-source']});
+      observer.disconnect();layer=next;
+      observer.observe(html,{attributes:true,attributeFilter:[
+        'data-codex-prism-theme','data-codex-prism-wallpaper','data-codex-prism-enabled','data-codex-prism-motion',
+        'data-reduced-motion','data-codex-prism-reduce-codex-motion','data-codex-prism-perf-mode'
+      ]});
+      if (layer) observer.observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['data-source']});
     }
     themeActive=flags.codexPrismEnabled==='1' && flags.codexPrismWallpaper==='1' &&
       wallpapers.has(layer?.querySelector('img.cp-wp-media')?.dataset.source);
@@ -307,8 +330,13 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       bubble:Math.min(100,Math.max(30,numeric('--codex-prism-bubble-alpha',88,100))),
       wall:Math.min(18,Math.max(0,numeric('--codex-prism-blur',0)))
     };
-    const s=current={...defaults,...overrides};
-    const colors=colorsFor(s.palette,variant());
+    renderSettings({...defaults,...overrides});
+  }
+  function renderSettings(s) {
+    const prev=current;
+    current=s;
+    const mode=variant();
+    const colors=colorsFor(s.palette,mode);
     const minimal=flags.codexPrismPerfMode==='performance' || flags.codexPrismReduceCodexMotion==='1';
     const enabled=themeActive || !prism;
     const soften=themeActive && Object.hasOwn(overrides,'wall') && !minimal;
@@ -323,25 +351,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     html.toggleAttribute('data-shittim-live',enabled);
     html.toggleAttribute('data-shittim-soften',soften);
     html.toggleAttribute('data-shittim-clear',themeActive && !s.blur);
-    if (enabled) flags.shittimFx=s.enabled?'on':'off';
-    else delete flags.shittimFx;
-    onEffects({...s,color:s.syncColor?colors['--sh-fx']:s.color});
-    if (!prism) document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
-    host.dataset.variant=variant();
-    binds.forEach(fn=>fn(s));
-    hint.textContent=s.palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[s.palette]+'，明暗和壁纸仍可单独切换。';
+    const state=s.enabled?'on':'off';
+    if (!enabled) delete flags.shittimFx;
+    else if (flags.shittimFx!==state) flags.shittimFx=state;
+    const effective={...s,color:s.syncColor?colors['--sh-fx']:s.color};
+    onEffects(effective);
+    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled)) {
+      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
+    }
+    if (host.dataset.variant!==mode) host.dataset.variant=mode;
+    binds.forEach(fn=>fn(effective));
     const paused=quiet.matches || flags.reducedMotion==='true' || flags.codexPrismReduceCodexMotion==='1' ||
       ['off','reduced'].includes(flags.codexPrismMotion);
     const warning=!themeActive?'开启主题壁纸后可试用':paused?'已按动效设置暂停':!s.enabled?'光效已暂停':
       !s.click && s.trail==='off'?'点击和拖尾均已关闭':'';
-    testPad.textContent=warning || (s.trail==='always'?'移动鼠标试试光尾':s.trail==='off'?'在这里单击试试':'在这里单击或按住划动');
-    status.textContent=!saved?'仅本次生效':(opaque.matches || minimal)?'已按系统或性能设置简化玻璃':prism?'设置已自动保存':'仅在预览中生效';
+    setText(testPad,warning || (s.trail==='always'?'移动鼠标试试光尾':s.trail==='off'?'在这里单击试试':'在这里单击或按住划动'));
+    setText(status,!saved?'仅本次生效':(opaque.matches || minimal)?'已按系统或性能设置简化玻璃':prism?'设置已自动保存':'仅在预览中生效');
   }
-  const observer=new MutationObserver(applySettings);
-  observer.observe(html,{attributes:true,attributeFilter:[
-    'data-codex-prism-theme','data-codex-prism-wallpaper','data-codex-prism-enabled','data-codex-prism-motion',
-    'data-reduced-motion','data-codex-prism-reduce-codex-motion','data-codex-prism-perf-mode'
-  ]});
   listen(quiet,'change',applySettings);
   listen(opaque,'change',applySettings);
   listen(window,'storage',e=>{
@@ -350,7 +376,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     applySettings();
   });
   signal.addEventListener('abort',()=>{
-    railObserver.disconnect();observer.disconnect();layerObserver.disconnect();
+    railObserver.disconnect();observer.disconnect();
     entry.remove();host.remove();live.remove();
     for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx']) delete flags[key];
   },{once:true});

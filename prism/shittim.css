@@ -107,12 +107,16 @@
         text-shadow: none;
       }
       & :is([data-user-message-bubble], .bg-user-message) {
-        &:not([data-cp-distant] *) { backdrop-filter: var(--sh-glass) !important; }
+        &:not([data-cp-distant] *) {
+          backdrop-filter: var(--sh-glass) !important;
+          box-shadow: inset -3px 0 var(--sh-trim), 0 2px 8px var(--cp-shade) !important;
+        }
         background: var(--sh-cut) right / 92px 100% no-repeat, var(--cp-bubble) !important;
         border-radius: 11px 3px 11px 11px !important;
-        box-shadow: inset -3px 0 var(--sh-trim), 0 2px 8px var(--cp-shade) !important;
       }
       & [data-composer-surface-variant] {
+        /* Keep Prism's border transitions, but don't repaint wide shadows on every focus frame. */
+        transition-property: border-color, border-radius;
         --cp-lens-blur: var(--sh-glass);
         &:not([data-cp-glass]) { backdrop-filter: var(--sh-glass) !important; }
         & [data-cp-remove]:is(:hover,:focus-visible) { background: var(--cp-action) !important; }

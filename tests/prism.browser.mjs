@@ -183,6 +183,19 @@ test('Shittim studio edits the Prism window and releases it on wallpaper change 
 
   assert.equal(await ink(), '#F2EDFF');
   assert.match(await blur(), /blur\(16px\)/);
+  assert.doesNotMatch(await page.locator('[data-composer-surface-variant]')
+    .evaluate(el=>getComputedStyle(el).transitionProperty),/box-shadow|all/);
+  const bubble = page.locator('[data-user-message-bubble]');
+  const distant = await bubble.evaluate(el=>{
+    const row=el.parentElement;
+    row.setAttribute('data-turn-transcript','');
+    row.setAttribute('data-cp-distant','');
+    const {boxShadow,backdropFilter}=getComputedStyle(el);
+    row.removeAttribute('data-cp-distant');
+    row.removeAttribute('data-turn-transcript');
+    return [boxShadow,backdropFilter];
+  });
+  assert.deepEqual(distant,['none','none']);
   await page.keyboard.press('Alt+Shift+S');
   await dialog.waitFor();
   await studio.locator('[data-value="mint"]').click();

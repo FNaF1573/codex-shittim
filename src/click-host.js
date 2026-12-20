@@ -1,4 +1,4 @@
-// Shittim Chest · passive input bridge for ba-click-fx 1.3.9
+// Shittim Chest · shared passive input bridge for the two renderers
 // Prism provides lifetime in its enclosing scope. The offline picker has no host.
 const prism = typeof lifetime !== 'undefined' && lifetime instanceof AbortController;
 const signal = prism ? lifetime.signal : new AbortController().signal;
@@ -19,7 +19,7 @@ function startEffects() {
     { capture:true, passive:true, signal });
   let Engine, engine, surface, layer, pointer = null, region = null;
   let pressed = false, active = false, failed = false;
-  let enabled = false, options, params;
+  let enabled = false, options, params, settings;
 
   function cancel() {
     if (pointer !== null) engine?.pointerCancel(pointer);
@@ -48,7 +48,6 @@ function startEffects() {
     }
     if (failed) return;
     try {
-      Engine ??= loadEngine();
       surface = document.createElement('div');
       surface.id = 'shittim-click-fx';
       surface.inert = true;
@@ -61,6 +60,11 @@ function startEffects() {
       if (surface.showPopover) surface.popover = 'manual';
       document.body.append(surface);
       raise();
+      if (settings.lightweight) {
+        engine = createLightEffects(surface, settings);
+        return;
+      }
+      Engine ??= loadEngine();
       engine = new Engine({
         target:surface, inputSource:'manual', outputCompositing:'browser-overlay',
         hostCompositing:'screen', hostCompositingSurface:'dom-backdrop', ...options
@@ -96,6 +100,11 @@ function startEffects() {
 
   function updateEffects(fx) {
     if (signal.aborted) return;
+    if (settings && settings.lightweight !== fx.lightweight) {
+      release();
+      failed = false;
+    }
+    settings = fx;
     const prev = options, oldParams = params;
     options = {
       clickEnabled:fx.click, trailEnabled:fx.trail !== 'off', trailAlways:fx.trail === 'always',
@@ -110,6 +119,7 @@ function startEffects() {
     sync();
     if (!engine) return;
     if (prev.trailAlways !== options.trailAlways || prev.trailEnabled !== options.trailEnabled) cancel();
+    if (fx.lightweight) return engine.configure(fx);
     // Don't invalidate the renderer's theme and gradient caches on unrelated edits.
     const changed = Object.entries(options).filter(([key, value]) => prev[key] !== value);
     if (changed.length) engine.updateConfig(Object.fromEntries(changed));

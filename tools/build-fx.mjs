@@ -27,6 +27,7 @@ const result = [
   colorsFor.toString().replaceAll('\r\n','\n'),
   'const studioStyle = ' + JSON.stringify(read('src/studio.css')) + ';',
   read('src/studio.js'),
+  read('src/light-effects.js'),
   read('src/click-host.js'),
   'function loadEngine() {', engine.slice(0,end), 'return Qs;', '}',
   '})();', ''

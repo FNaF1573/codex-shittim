@@ -77,7 +77,7 @@ function colorsFor(palette, variant) {
     '--sh-sky':sky, '--sh-navy':navy, '--sh-glow':fx + '66', '--sh-fx':fx
   };
 }
-const studioStyle = ":host {\n  all: initial;\n  --ink: var(--cp-ink, #f2edff);\n  --accent: var(--cp-tint, #c6aeff);\n  --solid: var(--cp-card, #261f42);\n  --bg: var(--cp-bg, #19152e);\n  --edge: color-mix(in srgb, var(--accent) 23%, transparent);\n  --muted: color-mix(in srgb, var(--ink) 70%, var(--solid));\n  --wash: color-mix(in srgb, var(--accent) 10%, transparent);\n  --pill: var(--sh-sky, #c4a6ff);\n  --on: var(--sh-navy, #251a44);\n  color: var(--ink);\n  font: 14px/1.45 \"Segoe UI\",\"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif;\n  position: fixed;\n  inset: max(42px, 6vh) 22px auto auto;\n  width: min(364px, 100vw - 24px);\n  max-height: calc(100dvh - 62px);\n  z-index: 2147483600;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  overflow: visible;\n  -webkit-app-region: no-drag;\n  color-scheme: dark;\n  user-select: none;\n}\n:host([data-variant=light]) {color-scheme:light}\n:host([data-left]) {left:16px; right:auto}\n@media(min-height:800px) and (min-width:865px){\n  :host([data-preview]) {top:max(83px, 50vh - 347px)}\n  :host([data-preview]) .box {max-height:min(698px,100dvh - 104px)}\n}\n:host([hidden]), [hidden] {display:none !important}\n:host::backdrop {pointer-events:none; background:transparent}\n* {box-sizing:border-box; -webkit-app-region:no-drag}\n.box {\n  position:relative;\n  display:flex; flex-direction:column;\n  max-height:min(738px, 100dvh - max(58px, 8vh));\n  overflow:hidden;\n  isolation:isolate;\n  background:linear-gradient(123deg, var(--wash) 0, transparent 30%),\n    color-mix(in srgb,var(--bg) 81%,transparent);\n  backdrop-filter:blur(24px) saturate(1.3);\n  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);\n  border-radius:18px;\n  box-shadow:0 15px 54px #060e3440, 0 4px 10px #0e0b2c2a, inset 0 1px #fff3;\n}\n.box::before {content:\"\"; position:absolute; inset:0 auto auto 23px; width:95px; height:3px; background:linear-gradient(110deg,var(--pill) 75%,transparent 76% 79%,#ffda58 80% 92%,transparent 93%)}\nheader, footer, nav, .toggle, .color, .actions, .trail, .range {display:flex; align-items:center}\nheader {padding:16px 17px 9px 21px; gap:7px; background:linear-gradient(60deg,transparent 73%,var(--wash) 73% 86%,transparent 86%)}\nh2 {margin:0; font:950 21px/1.3 \"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif; transform:skewX(-9deg); letter-spacing:.02em}\nheader small {color:var(--accent); font:600 10px/1 Bahnschrift, sans-serif; letter-spacing:.16em; margin:4px auto 0 2px}\nbutton,input,textarea {color:inherit; font:inherit; accent-color:var(--accent)}\nbutton,input {cursor:pointer; margin:0; touch-action:manipulation}\nbutton {background:none; border:0; border-radius:8px; padding:0; font-weight:600; min-height:32px}\nbutton:hover {background-color:var(--wash); color:var(--accent)}\nbutton:focus-visible, input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent); outline-offset:2px}\n.close,.flip {width:30px; font:400 23px/1 \"Segoe UI\",sans-serif; color:var(--muted)}\n.flip {font-size:19px}\n.summary {padding:0 21px 9px; font-weight:600}\nnav {margin:0 17px 0; padding:4px; background:color-mix(in srgb,var(--solid) 79%,transparent); border:1px solid var(--edge); border-radius:10px}\nnav button {flex:1;position:relative;color:var(--muted);font-size:14px}\nnav [aria-pressed=true], .primary, .trail [aria-pressed=true] {\n  background:linear-gradient(60deg,transparent 75%,#fff4 75%),var(--pill);\n  color:var(--on);\n  border-radius:7px 4px;\n  box-shadow:0 2px 5px #10173622;\n}\nnav [aria-pressed=true]::after {content:\"\"; position:absolute; height:3px; width:43%; left:28%; bottom:-1px; background:#ffda58; border-radius:2px}\n.scroll {overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--edge) transparent; padding:0 21px; min-height:60px}\n.page {padding:15px 0 10px}\n.palette {display:grid; grid-template-columns:repeat(2,1fr);gap:7px}\n.palette button {display:flex; align-items:center; padding:0 13px; gap:8px; height:35px; background:var(--wash); font-size:13px; border:1px solid transparent}\n.palette button:first-child {grid-column:1/-1}\n.palette button i {width:16px;height:16px;border-radius:6px 3px; transform:skew(-9deg);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #08072724; background:linear-gradient(120deg,#72daff 50%,#ba99ff 51%)}\n.palette button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}\n.palette button[aria-pressed=true]::after {content:\"✓\";margin-left:auto; font-weight:bold}\n.palette button:not([aria-pressed=true]):hover {border-color:var(--edge)}\n.hint, .note, footer {color:var(--muted); font-size:12px;line-height:1.65}\n.hint {margin:10px 0 8px}\n.note {margin:12px 0}\n.range,.color,.toggle {min-height:37px; gap:8px; font-size:13px}\n.range label {width:92px}\noutput, .color span {font:600 12px/1 Consolas,monospace; color:var(--accent);width:55px;text-align:right; font-variant-numeric:tabular-nums}\ninput[type=range] {appearance:none; height:26px; background:none; min-width:40px; flex:1}\ninput[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:5px; background:linear-gradient(90deg,var(--accent) var(--fill),var(--edge) var(--fill))}\ninput[type=range]::-webkit-slider-thumb {appearance:none; margin-top:-5px; width:15px;height:15px;background:var(--solid); border:3px solid var(--accent);border-radius:50%;box-shadow:0 1px 3px #021c4030}\n.toggle,.color {justify-content:space-between; cursor:pointer}\n.toggle input {appearance:none; display:block; background:color-mix(in srgb,var(--muted) 45%,transparent); border-radius:12px; width:37px; height:21px; padding:3px}\n.toggle input:checked {background:var(--sh-trim)}\n.toggle input::before {content:\"\";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #0e214142}\n.toggle input:checked::before {transform:translateX(16px)}\n.color span {margin-left:auto; width:auto}\ninput[type=color] {padding:0; border:1px solid var(--edge); border-radius:5px; background:none; width:37px; height:23px}\ninput[type=color]::-webkit-color-swatch-wrapper {padding:0}\ninput[type=color]::-webkit-color-swatch {border:0;border-radius:4px}\nh3 {margin:2px 0 10px; font-size:14px;letter-spacing:.02em}\n.trail,.actions {gap:5px; margin-bottom:11px}\n.trail button,.actions button {flex:1; font-size:13px; border:1px solid var(--edge)}\ntextarea {resize:vertical; min-height:130px;max-height:230px;width:100%;margin:1px 0 10px; padding:10px 12px; color:var(--ink);background:var(--solid);border:1px solid var(--edge);border-radius:8px; font:12px/1.45 Consolas,monospace; user-select:text;overflow-wrap:anywhere}\n.pad {margin:3px 18px 0; min-height:83px; display:grid; place-content:center; border-radius:10px; font-size:12px; color:#e1eaff; cursor:crosshair; touch-action:none;\n  box-shadow:inset 0 0 0 1px #a6ddff40;\n  background:\n    radial-gradient(ellipse at 50% 135%,color-mix(in srgb,var(--pill) 46%,transparent), transparent 66%),\n    linear-gradient(120deg,transparent 77%,#adcaff15 77% 85%,transparent 85%),\n    radial-gradient(#bbddff30 1px,transparent 1.3px) center/14px 14px,#152441;\n}\nfooter {padding:8px 18px 11px 21px;justify-content:space-between;gap:8px}\n.reset {color:var(--accent); font-size:12px; padding:0 5px}\n@media(max-height:710px){\n  header{padding-top:10px;padding-bottom:3px}.pad{min-height:55px}\n  .summary{padding-bottom:5px}.range,.color,.toggle {min-height:32px}\n  .page{padding-block:10px}footer{padding-block:4px}\n}\n@media(max-width:490px){\n  :host, :host([data-left]) {inset:12px auto auto 50%; transform:translateX(-50%)}\n  .box {max-height:calc(100dvh - 24px)}\n  .flip{display:none}.range label {width:87px}\n  .range,.toggle,.color {gap:5px;font-size:12px}\n  .palette button{padding:0 7px}\n}\n@media(max-height:460px){.pad {display:none} header{padding-block:2px}}\n@media(prefers-reduced-transparency:reduce){.box{backdrop-filter:none;background:var(--bg)}}\n@media(forced-colors:active){\n  .box{background:Canvas; color:CanvasText}\n  .toggle input,input[type=range]{appearance:auto}\n  .toggle input::before{display:none}\n  button[aria-pressed=true] {outline:2px solid Highlight}\n}";
+const studioStyle = ":host {\n  all: initial;\n  --ink: var(--cp-ink, #f2edff);\n  --accent: var(--cp-tint, #c6aeff);\n  --solid: var(--cp-card, #261f42);\n  --bg: var(--cp-bg, #19152e);\n  --edge: color-mix(in srgb, var(--accent) 23%, transparent);\n  --muted: color-mix(in srgb, var(--ink) 70%, var(--solid));\n  --wash: color-mix(in srgb, var(--accent) 10%, transparent);\n  --pill: var(--sh-sky, #c4a6ff);\n  --on: var(--sh-navy, #251a44);\n  color: var(--ink);\n  font: 14px/1.45 \"Segoe UI\",\"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif;\n  position: fixed;\n  inset: max(42px, 6vh) 22px auto auto;\n  width: min(364px, 100vw - 24px);\n  max-height: calc(100dvh - 62px);\n  z-index: 2147483600;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  overflow: visible;\n  -webkit-app-region: no-drag;\n  color-scheme: dark;\n  user-select: none;\n}\n:host([data-variant=light]) {color-scheme:light}\n:host([data-left]) {left:16px; right:auto}\n@media(min-height:800px) and (min-width:865px){\n  :host([data-preview]) {top:max(83px, 50vh - 347px)}\n  :host([data-preview]) .box {max-height:min(698px,100dvh - 104px)}\n}\n:host([hidden]), [hidden] {display:none !important}\n:host::backdrop {pointer-events:none; background:transparent}\n* {box-sizing:border-box; -webkit-app-region:no-drag}\n.box {\n  position:relative;\n  display:flex; flex-direction:column;\n  max-height:min(738px, 100dvh - max(58px, 8vh));\n  overflow:hidden;\n  isolation:isolate;\n  background:linear-gradient(123deg, var(--wash) 0, transparent 30%),\n    color-mix(in srgb,var(--bg) 81%,transparent);\n  backdrop-filter:var(--sh-glass, blur(16px) saturate(1.28));\n  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);\n  border-radius:18px;\n  box-shadow:0 15px 54px #060e3440, 0 4px 10px #0e0b2c2a, inset 0 1px #fff3;\n}\n.box::before {content:\"\"; position:absolute; inset:0 auto auto 23px; width:95px; height:3px; background:linear-gradient(110deg,var(--pill) 75%,transparent 76% 79%,#ffda58 80% 92%,transparent 93%)}\nheader, footer, nav, .toggle, .color, .actions, .trail, .range {display:flex; align-items:center}\nheader {padding:16px 17px 9px 21px; gap:7px; background:linear-gradient(60deg,transparent 73%,var(--wash) 73% 86%,transparent 86%)}\nh2 {margin:0; font:950 21px/1.3 \"Noto Sans SC\",\"Microsoft YaHei UI\",sans-serif; transform:skewX(-9deg); letter-spacing:.02em}\nheader small {color:var(--accent); font:600 10px/1 Bahnschrift, sans-serif; letter-spacing:.16em; margin:4px auto 0 2px}\nbutton,input,textarea {color:inherit; font:inherit; accent-color:var(--accent)}\nbutton,input {cursor:pointer; margin:0; touch-action:manipulation}\nbutton {background:none; border:0; border-radius:8px; padding:0; font-weight:600; min-height:32px}\nbutton:hover {background-color:var(--wash); color:var(--accent)}\nbutton:focus-visible, input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent); outline-offset:2px}\n.close,.flip {width:30px; font:400 23px/1 \"Segoe UI\",sans-serif; color:var(--muted)}\n.flip {font-size:19px}\n.summary {padding:0 21px 9px; font-weight:600}\nnav {margin:0 17px 0; padding:4px; background:color-mix(in srgb,var(--solid) 79%,transparent); border:1px solid var(--edge); border-radius:10px}\nnav button {flex:1;position:relative;color:var(--muted);font-size:14px}\nnav [aria-pressed=true], .primary, .trail [aria-pressed=true] {\n  background:linear-gradient(60deg,transparent 75%,#fff4 75%),var(--pill);\n  color:var(--on);\n  border-radius:7px 4px;\n  box-shadow:0 2px 5px #10173622;\n}\nnav [aria-pressed=true]::after {content:\"\"; position:absolute; height:3px; width:43%; left:28%; bottom:-1px; background:#ffda58; border-radius:2px}\n.scroll {overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--edge) transparent; padding:0 21px; min-height:60px}\n.page {padding:15px 0 10px}\n.palette {display:grid; grid-template-columns:repeat(2,1fr);gap:7px}\n.palette button {display:flex; align-items:center; padding:0 13px; gap:8px; height:35px; background:var(--wash); font-size:13px; border:1px solid transparent}\n.palette button:first-child {grid-column:1/-1}\n.palette button i {width:16px;height:16px;border-radius:6px 3px; transform:skew(-9deg);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #08072724; background:linear-gradient(120deg,#72daff 50%,#ba99ff 51%)}\n.palette button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}\n.palette button[aria-pressed=true]::after {content:\"✓\";margin-left:auto; font-weight:bold}\n.palette button:not([aria-pressed=true]):hover {border-color:var(--edge)}\n.hint, .note, footer {color:var(--muted); font-size:12px;line-height:1.65}\n.hint {margin:10px 0 8px}\n.note {margin:12px 0}\n.range,.color,.toggle {min-height:37px; gap:8px; font-size:13px}\n.range label {width:92px}\noutput, .color span {font:600 12px/1 Consolas,monospace; color:var(--accent);width:55px;text-align:right; font-variant-numeric:tabular-nums}\ninput[type=range] {appearance:none; height:26px; background:none; min-width:40px; flex:1}\ninput[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:5px; background:linear-gradient(90deg,var(--accent) var(--fill),var(--edge) var(--fill))}\ninput[type=range]::-webkit-slider-thumb {appearance:none; margin-top:-5px; width:15px;height:15px;background:var(--solid); border:3px solid var(--accent);border-radius:50%;box-shadow:0 1px 3px #021c4030}\n.toggle,.color {justify-content:space-between; cursor:pointer}\n.toggle input {appearance:none; display:block; background:color-mix(in srgb,var(--muted) 45%,transparent); border-radius:12px; width:37px; height:21px; padding:3px}\n.toggle input:checked {background:var(--sh-trim)}\n.toggle input::before {content:\"\";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #0e214142}\n.toggle input:checked::before {transform:translateX(16px)}\n.color span {margin-left:auto; width:auto}\ninput[type=color] {padding:0; border:1px solid var(--edge); border-radius:5px; background:none; width:37px; height:23px}\ninput[type=color]::-webkit-color-swatch-wrapper {padding:0}\ninput[type=color]::-webkit-color-swatch {border:0;border-radius:4px}\nh3 {margin:2px 0 10px; font-size:14px;letter-spacing:.02em}\n.trail,.actions {gap:5px; margin-bottom:11px}\n.trail button,.actions button {flex:1; font-size:13px; border:1px solid var(--edge)}\ntextarea {resize:vertical; min-height:130px;max-height:230px;width:100%;margin:1px 0 10px; padding:10px 12px; color:var(--ink);background:var(--solid);border:1px solid var(--edge);border-radius:8px; font:12px/1.45 Consolas,monospace; user-select:text;overflow-wrap:anywhere}\n.pad {margin:3px 18px 0; min-height:83px; display:grid; place-content:center; border-radius:10px; font-size:12px; color:#e1eaff; cursor:crosshair; touch-action:none;\n  box-shadow:inset 0 0 0 1px #a6ddff40;\n  background:\n    radial-gradient(ellipse at 50% 135%,color-mix(in srgb,var(--pill) 46%,transparent), transparent 66%),\n    linear-gradient(120deg,transparent 77%,#adcaff15 77% 85%,transparent 85%),\n    radial-gradient(#bbddff30 1px,transparent 1.3px) center/14px 14px,#152441;\n}\nfooter {padding:8px 18px 11px 21px;justify-content:space-between;gap:8px}\n.reset {color:var(--accent); font-size:12px; padding:0 5px}\n@media(max-height:710px){\n  header{padding-top:10px;padding-bottom:3px}.pad{min-height:55px}\n  .summary{padding-bottom:5px}.range,.color,.toggle {min-height:32px}\n  .page{padding-block:10px}footer{padding-block:4px}\n}\n@media(max-width:490px){\n  :host, :host([data-left]) {inset:12px auto auto 50%; transform:translateX(-50%)}\n  .box {max-height:calc(100dvh - 24px)}\n  .flip{display:none}.range label {width:87px}\n  .range,.toggle,.color {gap:5px;font-size:12px}\n  .palette button{padding:0 7px}\n}\n@media(max-height:460px){.pad {display:none} header{padding-block:2px}}\n@media(prefers-reduced-transparency:reduce){.box{backdrop-filter:none;background:var(--bg)}}\n@media(forced-colors:active){\n  .box{background:Canvas; color:CanvasText}\n  .toggle input,input[type=range]{appearance:auto}\n  .toggle input::before{display:none}\n  button[aria-pressed=true] {outline:2px solid Highlight}\n}";
 // Same controls and validation on the app:// renderer and the standalone picker.
 // Only the edited values are stored. Unedited controls inherit Prism/installer settings.
 function mountShittim({prism, signal, wallpapers, onEffects}) {
@@ -91,7 +91,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const trailLabels = {off:'关闭', drag:'按住拖动', always:'移动即亮'};
   const baseline = {
     palette:'auto', blur:16, wall:0, panel:88, bubble:88, veil:60, grid:7,
-    enabled:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
+    enabled:true, lightweight:true, click:true, trail:'drag', syncColor:true, color:'#4ca7ff',
     scale:100, opacity:100, speed:100, rings:2, shards:4, round:0, bloom:1.7,
     life:300, width:2.7, spacing:108
   };
@@ -183,6 +183,17 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   box.append(header,tabs,scroll,testPad,foot);
   const panels=[], binds=[];
   let tabIndex=0, previous;
+  function bind(key, render) {
+    let last;
+    binds.push(s=>{
+      if (s[key]===last) return;
+      last=s[key];
+      render(last);
+    });
+  }
+  function setText(node, value) {
+    if (node.textContent!==value) node.textContent=value;
+  }
   function selectTab(i) {
     tabIndex=i;
     panels.forEach(({tab,page},n)=>{
@@ -206,7 +217,7 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     input.setAttribute('role','switch');
     listen(input,'change',()=>set(key,input.checked));
     row.append(input);
-    binds.push(s=>{input.checked=s[key]});
+    bind(key,value=>{input.checked=value});
     return row;
   }
   function range(key) {
@@ -216,10 +227,10 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     label.htmlFor=key;
     output.setAttribute('for',key);
     listen(input,'input',()=>set(key,input.valueAsNumber));
-    binds.push(s=>{
-      input.value=s[key];
-      input.style.setProperty('--fill',(s[key]-min)/(max-min)*100+'%');
-      output.value=s[key]+unit;
+    bind(key,value=>{
+      input.value=value;
+      input.style.setProperty('--fill',(value-min)/(max-min)*100+'%');
+      output.value=value+unit;
     });
     row.append(label,input,output);
     return row;
@@ -234,13 +245,16 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
         if(id!=='auto') dot.style.background=colorsFor(id,'dark')['--sh-trim'];
         b.prepend(dot);
       }
-      binds.push(s=>b.setAttribute('aria-pressed',String(s[key]===id)));
+      bind(key,value=>b.setAttribute('aria-pressed',String(value===id)));
       group.append(b);
     }
     return group;
   }
   const appearance=pane('外观'), click=pane('点击'), trail=pane('拖尾'), share=pane('方案');
   const hint=el('p','hint');
+  bind('palette',palette=>{
+    hint.textContent=palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[palette]+'，明暗和壁纸仍可单独切换。';
+  });
   appearance.append(choices('palette',titles), hint, range('blur'), range('wall'),
     range('panel'),range('bubble'),range('veil'),range('grid'));
   const picker=el('input');picker.type='color'; picker.id='color';
@@ -248,14 +262,14 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   const hex=el('span');
   colorRow.append(hex,picker);
   listen(picker,'input',()=>{overrides.syncColor=false;set('color',picker.value)});
-  binds.push(s=>{
-    const color=s.syncColor?colorsFor(s.palette,variant())['--sh-fx']:s.color;
+  bind('color',color=>{
     picker.value=color;hex.textContent=color.toUpperCase();
   });
   const summary=el('div','summary');
   summary.append(toggleRow('enabled','光效总开关'));
   box.insertBefore(summary,tabs);
-  click.append(toggleRow('click','单击光环与碎片'),toggleRow('syncColor','光色跟随配色'),colorRow,
+  click.append(toggleRow('lightweight','轻量渲染（含拖尾）'),
+    toggleRow('click','单击光环与碎片'),toggleRow('syncColor','光色跟随配色'),colorRow,
     range('scale'),range('opacity'),range('bloom'),range('speed'),range('rings'),range('shards'),range('round'));
   trail.append(el('h3','','触发方式'),choices('trail',trailLabels),range('life'),range('width'),range('spacing'),
     el('p','note','光尾与点击各自开关。大小、光色、辉光和碎片圆度共用「点击」中的参数。'));
@@ -263,7 +277,9 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   code.id='scheme'; code.spellcheck=false; code.setAttribute('aria-label','什亭之匣方案码');
   const prefix='shittim-v1:';
   function syncCode() {
-    code.value=prefix+JSON.stringify(current);
+    // Rendering cost is a device preference. Keep v1 codes portable to older builds.
+    const {lightweight, ...portable}=current;
+    code.value=prefix+JSON.stringify(portable);
     note.textContent='在另一端打开「方案」，粘贴后应用。包含外观和特效，不含聊天、图片或账户信息。';
   }
   const copy=button('复制方案',async()=>{
@@ -280,7 +296,8 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     try {
       if (source.length>3000 || !source.startsWith(prefix)) throw new Error('scheme');
       const next=read(source.slice(prefix.length));
-      if (!Object.keys(next).length) throw new Error('empty');
+      if (!Object.keys(next).length || Object.hasOwn(next,'lightweight')) throw new Error('scheme');
+      if (Object.hasOwn(overrides,'lightweight')) next.lightweight=overrides.lightweight;
       overrides=next;
     } catch {
       note.textContent='方案码无效，已保留原设置。请粘贴完整的 shittim-v1 方案。';
@@ -357,17 +374,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
   }
   function set(name,value) {
     Object.assign(overrides,validate({[name]:value}));
-    persist(); applySettings();
+    // A local edit only adds overrides. Host changes and resets re-read inherited CSS.
+    persist(); renderSettings({...current,...overrides});
     if(tabIndex===3) syncCode();
   }
   const variant=()=>flags.codexPrismTheme==='light'?'light':'dark';
   let layer;
-  const layerObserver=new MutationObserver(applySettings);
+  // Prism can update the root and wallpaper together. Read defaults once per batch.
+  const observer=new MutationObserver(applySettings);
   function applySettings() {
     const next=document.getElementById('codex-prism-wallpaper-layer');
     if (layer!==next) {
-      layerObserver.disconnect();layer=next;
-      if (layer) layerObserver.observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['data-source']});
+      observer.disconnect();layer=next;
+      observer.observe(html,{attributes:true,attributeFilter:[
+        'data-codex-prism-theme','data-codex-prism-wallpaper','data-codex-prism-enabled','data-codex-prism-motion',
+        'data-reduced-motion','data-codex-prism-reduce-codex-motion','data-codex-prism-perf-mode'
+      ]});
+      if (layer) observer.observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['data-source']});
     }
     themeActive=flags.codexPrismEnabled==='1' && flags.codexPrismWallpaper==='1' &&
       wallpapers.has(layer?.querySelector('img.cp-wp-media')?.dataset.source);
@@ -387,8 +410,13 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
       bubble:Math.min(100,Math.max(30,numeric('--codex-prism-bubble-alpha',88,100))),
       wall:Math.min(18,Math.max(0,numeric('--codex-prism-blur',0)))
     };
-    const s=current={...defaults,...overrides};
-    const colors=colorsFor(s.palette,variant());
+    renderSettings({...defaults,...overrides});
+  }
+  function renderSettings(s) {
+    const prev=current;
+    current=s;
+    const mode=variant();
+    const colors=colorsFor(s.palette,mode);
     const minimal=flags.codexPrismPerfMode==='performance' || flags.codexPrismReduceCodexMotion==='1';
     const enabled=themeActive || !prism;
     const soften=themeActive && Object.hasOwn(overrides,'wall') && !minimal;
@@ -403,25 +431,23 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     html.toggleAttribute('data-shittim-live',enabled);
     html.toggleAttribute('data-shittim-soften',soften);
     html.toggleAttribute('data-shittim-clear',themeActive && !s.blur);
-    if (enabled) flags.shittimFx=s.enabled?'on':'off';
-    else delete flags.shittimFx;
-    onEffects({...s,color:s.syncColor?colors['--sh-fx']:s.color});
-    if (!prism) document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
-    host.dataset.variant=variant();
-    binds.forEach(fn=>fn(s));
-    hint.textContent=s.palette==='auto'?'随明暗切换，浅色用蓝，深色用紫。':'固定'+titles[s.palette]+'，明暗和壁纸仍可单独切换。';
+    const state=s.enabled?'on':'off';
+    if (!enabled) delete flags.shittimFx;
+    else if (flags.shittimFx!==state) flags.shittimFx=state;
+    const effective={...s,color:s.syncColor?colors['--sh-fx']:s.color};
+    onEffects(effective);
+    if (!prism && (prev?.palette!==s.palette || prev?.enabled!==s.enabled)) {
+      document.dispatchEvent(new CustomEvent('shittim-settings',{detail:{palette:s.palette}}));
+    }
+    if (host.dataset.variant!==mode) host.dataset.variant=mode;
+    binds.forEach(fn=>fn(effective));
     const paused=quiet.matches || flags.reducedMotion==='true' || flags.codexPrismReduceCodexMotion==='1' ||
       ['off','reduced'].includes(flags.codexPrismMotion);
     const warning=!themeActive?'开启主题壁纸后可试用':paused?'已按动效设置暂停':!s.enabled?'光效已暂停':
       !s.click && s.trail==='off'?'点击和拖尾均已关闭':'';
-    testPad.textContent=warning || (s.trail==='always'?'移动鼠标试试光尾':s.trail==='off'?'在这里单击试试':'在这里单击或按住划动');
-    status.textContent=!saved?'仅本次生效':(opaque.matches || minimal)?'已按系统或性能设置简化玻璃':prism?'设置已自动保存':'仅在预览中生效';
+    setText(testPad,warning || (s.trail==='always'?'移动鼠标试试光尾':s.trail==='off'?'在这里单击试试':'在这里单击或按住划动'));
+    setText(status,!saved?'仅本次生效':(opaque.matches || minimal)?'已按系统或性能设置简化玻璃':prism?'设置已自动保存':'仅在预览中生效');
   }
-  const observer=new MutationObserver(applySettings);
-  observer.observe(html,{attributes:true,attributeFilter:[
-    'data-codex-prism-theme','data-codex-prism-wallpaper','data-codex-prism-enabled','data-codex-prism-motion',
-    'data-reduced-motion','data-codex-prism-reduce-codex-motion','data-codex-prism-perf-mode'
-  ]});
   listen(quiet,'change',applySettings);
   listen(opaque,'change',applySettings);
   listen(window,'storage',e=>{
@@ -430,14 +456,300 @@ function mountShittim({prism, signal, wallpapers, onEffects}) {
     applySettings();
   });
   signal.addEventListener('abort',()=>{
-    railObserver.disconnect();observer.disconnect();layerObserver.disconnect();
+    railObserver.disconnect();observer.disconnect();
     entry.remove();host.remove();live.remove();
     for (const key of ['shittimLive','shittimClear','shittimSoften','shittimFx']) delete flags[key];
   },{once:true});
   selectTab(0);
   applySettings();
 }
-// Shittim Chest · passive input bridge for ba-click-fx 1.3.9
+// A small Canvas 2D renderer for ordinary desktop input. Coordinates stay in
+// CSS pixels. Only the live effects' bounding box needs a backing store.
+function createLightEffects(surface, fx) {
+  const canvas = document.createElement('canvas');
+  // Prefer software rasterization for this small surface. This avoids a cold
+  // GPU stall on the first gradients in Edge. No pixel readback is needed.
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  if (!ctx) throw new Error('Canvas 2D unavailable');
+  Object.assign(canvas.style, {position:'absolute', left:'0', top:'0', pointerEvents:'none'});
+  surface.append(canvas);
+
+  const clicks = [], points = [], sparks = [];
+  const tau = 2 * Math.PI;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const random = (a,b) => a + Math.random() * (b-a);
+  let frame = null, lastFrame = 0, width = 0, height = 0, scale = 1;
+  let originX, originY, shardPath, frameInterval;
+  let previous, pending, distance = 0;
+  const getScale = () => Math.max(.1, innerHeight/1080*fx.scale/100);
+
+  function request() {
+    if (frame === null) frame = requestAnimationFrame(draw);
+  }
+  function idle() {
+    lastFrame = 0;
+    canvas.style.display = 'none';
+    // Reuse a small click buffer. Don't retain a large drag in an idle window.
+    if (canvas.width * canvas.height > 512 * 512) {
+      canvas.width = canvas.height = 1;
+      width = height = 0;
+    } else {
+      ctx.resetTransform();
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+  }
+  function clear() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = previous = pending = null;
+    distance = 0;
+    clicks.length = points.length = sparks.length = 0;
+    idle();
+  }
+  function shard(trail) {
+    const angle = Math.random() * tau;
+    return {
+      dx:Math.cos(angle), dy:Math.sin(angle), sign:Math.random() < .5 ? -1 : 1,
+      size:random(16,33), speed:trail ? random(33,50) : random(50,67),
+      life:trail ? random(200,400) : random(600,700)
+    };
+  }
+  function pointerDown({x,y}) {
+    if (fx.click) {
+      if (clicks.length === 6) clicks.shift();
+      clicks.push({x, y, start:performance.now(),
+        life:fx.shards ? 700 : fx.rings ? 600 : 200,
+        rings:Array.from({length:fx.rings}, () => ({
+          radius:random(69,80), angle:Math.random()*tau, speed:random(8,11)
+        })),
+        shards:Array.from({length:fx.shards}, () => shard(false))
+      });
+      request();
+    }
+    if (fx.trail !== 'off') previous = {x,y};
+    return true;
+  }
+  function pointerMove({x,y}) {
+    // Keep at most one unpainted position, even with a high-polling-rate mouse.
+    if (!previous) previous = {x,y};
+    else {
+      pending = {x,y,time:performance.now()};
+      request();
+    }
+    return true;
+  }
+  function sample(size) {
+    const p = pending;
+    pending = null;
+    const dx = p.x-previous.x, dy = p.y-previous.y, length = Math.hypot(dx,dy);
+    if (length < 2) return;
+    if (points.at(-1) !== previous) {
+      previous.time = p.time;
+      previous.first = true;
+      points.push(previous);
+    }
+    points.push(p);
+    if (points.length > 160) points.splice(0, points.length-160);
+    const spacing = Math.max(4, fx.spacing * size);
+    distance %= spacing;
+    for (let d=spacing-distance; d<=length && sparks.length<50; d+=spacing) {
+      sparks.push({...shard(true), x:previous.x+dx*d/length, y:previous.y+dy*d/length, time:p.time});
+    }
+    distance = (distance+length) % spacing;
+    previous = p;
+  }
+  function end() {
+    if (pending) sample(getScale());
+    pending = previous = null;
+    distance = 0;
+  }
+
+  // Grow in steps, not on every mousemove. Widely separated clicks and long
+  // diagonal strokes share a fixed pixel budget even on a 4K monitor.
+  function fit() {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    function include({x,y}, radius) {
+      left = Math.min(left,x-radius); right = Math.max(right,x+radius);
+      top = Math.min(top,y-radius); bottom = Math.max(bottom,y+radius);
+    }
+    for (const c of clicks) include(c, 160*scale);
+    for (const p of points) include(p, 24*scale);
+    for (const s of sparks) include(s, 72*scale);
+    const w = Math.max(width, Math.ceil((right-left)/128)*128);
+    const h = Math.max(height, Math.ceil((bottom-top)/128)*128);
+    if (width !== w || height !== h) {
+      width = w; height = h;
+      const ratio = Math.min(1, Math.sqrt(900000/(w*h)), 4096/Math.max(w,h));
+      canvas.width = Math.max(1, Math.floor(w*ratio));
+      canvas.height = Math.max(1, Math.floor(h*ratio));
+      canvas.style.width = w+'px';
+      canvas.style.height = h+'px';
+    }
+    const x = Math.floor((left+right-w)/2), y = Math.floor((top+bottom-h)/2);
+    const sx = canvas.width/w, sy = canvas.height/h;
+    if (originX!==x || originY!==y) {
+      originX = x; originY = y;
+      canvas.style.transform = 'translate('+x+'px,'+y+'px)';
+    }
+    if (canvas.style.display !== 'block') canvas.style.display = 'block';
+    ctx.setTransform(sx,0,0,sy,-x*sx,-y*sy);
+    ctx.clearRect(x,y,w,h);
+    ctx.lineCap = 'round';
+  }
+
+  function drawShard(s, age, trail) {
+    const t = age/s.life;
+    if (t>=1) return;
+    const r = (trail ? 25 : 50) + s.speed*age/1000;
+    const size = s.size * Math.min(1,t/.155) * (1-clamp((t-.155)/.845)**2);
+    ctx.save();
+    ctx.translate(r*s.dx, r*s.dy);
+    ctx.scale(size, s.sign*size);
+    ctx.globalAlpha *= t<.29 ? 1 : .5+.5*Math.cos((t-.29)*33);
+    ctx.fillStyle = t<.23 ? '#fff' : fx.color;
+    ctx.fill(shardPath);
+    ctx.restore();
+  }
+  function drawClick(c) {
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    ctx.scale(scale,scale);
+    const t = clamp(c.age/600);
+    const radius = 1-.59*(1-t)**3;
+    const light = clamp(c.age/90) * (1-t*t);
+    if (fx.bloom && t<1 && (c.rings.length || c.age<200)) {
+      const glow = ctx.createRadialGradient(0,0,0,0,0,155);
+      glow.addColorStop(0,fx.color+'14');
+      glow.addColorStop(.47*radius,fx.color+'85');
+      glow.addColorStop(.64*radius,fx.color+'38');
+      glow.addColorStop(1,fx.color+'00');
+      ctx.globalAlpha = clamp(light*fx.bloom*.52);
+      ctx.fillStyle = glow;
+      ctx.fillRect(-155,-155,310,310);
+    }
+    if (c.age<200) {
+      ctx.globalAlpha = clamp((200-c.age)/45);
+      ctx.fillStyle = c.age<20 ? '#fff' : fx.color;
+      ctx.beginPath();
+      ctx.arc(0,0,58*(1-.67*(1-c.age/200)**2.85),0,tau);
+      ctx.fill();
+    }
+    if (t<1) for (const ring of c.rings) {
+      const angle = ring.angle-ring.speed*t*.6*(1-.3*t);
+      const span = tau*clamp(t/.19)*(1-clamp((t-.19)/.81))**1.4;
+      const r = ring.radius*radius;
+      ctx.beginPath();
+      ctx.arc(0,0,r,angle,angle+span);
+      if (fx.bloom) {
+        const rim = ctx.createRadialGradient(0,0,r-14,0,0,r+14);
+        rim.addColorStop(0,fx.color+'00');
+        rim.addColorStop(.36,fx.color+'55');
+        rim.addColorStop(.5,'#fff');
+        rim.addColorStop(.64,fx.color+'55');
+        rim.addColorStop(1,fx.color+'00');
+        ctx.strokeStyle = rim;
+        ctx.globalAlpha = clamp(.5*fx.bloom*(1-t));
+        ctx.lineWidth = 28;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = clamp((1-t)*5);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = Math.max(.5,5.6*radius*(1-t));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const s of c.shards) drawShard(s,c.age,false);
+    ctx.restore();
+  }
+  function drawTrail(now) {
+    // Join at segment midpoints to round corners without extra input samples.
+    ctx.lineCap = 'butt';
+    for (let i=1; i<points.length; i++) {
+      const a = points[i-1], b = points[i];
+      if (b.first) continue;
+      const c = points[i+1];
+      const first = i===1 || a.first;
+      const last = !c || c.first;
+      const t = clamp(1-(now-b.time)/fx.life);
+      ctx.beginPath();
+      ctx.moveTo(first ? a.x : (a.x+b.x)/2, first ? a.y : (a.y+b.y)/2);
+      ctx.quadraticCurveTo(b.x,b.y,last ? b.x : (b.x+c.x)/2,last ? b.y : (b.y+c.y)/2);
+      ctx.strokeStyle = fx.color;
+      if (fx.bloom) {
+        ctx.globalAlpha = clamp(t*t*fx.bloom*.13);
+        ctx.lineWidth = (fx.width+13)*scale*t;
+        ctx.stroke();
+        ctx.globalAlpha = clamp(ctx.globalAlpha*2);
+        ctx.lineWidth = (fx.width+5)*scale*t;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = clamp(t*t);
+      ctx.lineWidth = fx.width*scale*t;
+      ctx.strokeStyle = t>.72 ? '#fff' : fx.color;
+      ctx.stroke();
+    }
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 1;
+    for (const s of sparks) {
+      ctx.save();
+      ctx.translate(s.x,s.y);
+      ctx.scale(scale,scale);
+      drawShard(s,now-s.time,true);
+      ctx.restore();
+    }
+  }
+  function draw() {
+    frame = null;
+    const now = performance.now();
+    if (lastFrame && now-lastFrame < frameInterval-.5) return request();
+    lastFrame = now;
+    scale = getScale();
+    if (pending) sample(scale);
+    while (points.length && now-points[0].time >= fx.life) points.shift();
+    for (let i=sparks.length-1; i>=0; i--) {
+      if (now-sparks[i].time >= sparks[i].life) sparks.splice(i,1);
+    }
+    for (let i=clicks.length-1; i>=0; i--) {
+      const c = clicks[i];
+      c.age = (now-c.start)*fx.speed/100;
+      if (c.age >= c.life) clicks.splice(i,1);
+    }
+    if (!clicks.length && !sparks.length && points.length<2) {
+      // Keep the anchor of a held pointer so movement can restart the trail.
+      points.length = 0;
+      idle();
+      return;
+    }
+    fit();
+    drawTrail(now);
+    for (const c of clicks) drawClick(c);
+    request();
+  }
+  function configure(next) {
+    if (!shardPath || fx.round !== next.round) {
+      const r = .27*next.round/100;
+      shardPath = new Path2D();
+      shardPath.moveTo(0,-.36);
+      shardPath.arcTo(.48,-.36,0,.46,r);
+      shardPath.arcTo(0,.46,-.48,-.36,r);
+      shardPath.arcTo(-.48,-.36,0,-.36,r);
+      shardPath.closePath();
+    }
+    frameInterval = 1000/(document.documentElement.dataset.codexPrismPerfMode==='performance' ? 60 : 120);
+    if (next.speed !== fx.speed) {
+      const now = performance.now();
+      for (const c of clicks) c.start = now-(now-c.start)*fx.speed/next.speed;
+    }
+    fx = next;
+    canvas.style.opacity = fx.opacity/100;
+  }
+  configure(fx);
+  return {
+    pointerDown, pointerMove, pointerUp:end, pointerCancel:end,
+    configure,
+    clear, destroy:clear
+  };
+}
+// Shittim Chest · shared passive input bridge for the two renderers
 // Prism provides lifetime in its enclosing scope. The offline picker has no host.
 const prism = typeof lifetime !== 'undefined' && lifetime instanceof AbortController;
 const signal = prism ? lifetime.signal : new AbortController().signal;
@@ -458,7 +770,7 @@ function startEffects() {
     { capture:true, passive:true, signal });
   let Engine, engine, surface, layer, pointer = null, region = null;
   let pressed = false, active = false, failed = false;
-  let enabled = false, options, params;
+  let enabled = false, options, params, settings;
 
   function cancel() {
     if (pointer !== null) engine?.pointerCancel(pointer);
@@ -487,7 +799,6 @@ function startEffects() {
     }
     if (failed) return;
     try {
-      Engine ??= loadEngine();
       surface = document.createElement('div');
       surface.id = 'shittim-click-fx';
       surface.inert = true;
@@ -500,6 +811,11 @@ function startEffects() {
       if (surface.showPopover) surface.popover = 'manual';
       document.body.append(surface);
       raise();
+      if (settings.lightweight) {
+        engine = createLightEffects(surface, settings);
+        return;
+      }
+      Engine ??= loadEngine();
       engine = new Engine({
         target:surface, inputSource:'manual', outputCompositing:'browser-overlay',
         hostCompositing:'screen', hostCompositingSurface:'dom-backdrop', ...options
@@ -535,6 +851,11 @@ function startEffects() {
 
   function updateEffects(fx) {
     if (signal.aborted) return;
+    if (settings && settings.lightweight !== fx.lightweight) {
+      release();
+      failed = false;
+    }
+    settings = fx;
     const prev = options, oldParams = params;
     options = {
       clickEnabled:fx.click, trailEnabled:fx.trail !== 'off', trailAlways:fx.trail === 'always',
@@ -549,6 +870,7 @@ function startEffects() {
     sync();
     if (!engine) return;
     if (prev.trailAlways !== options.trailAlways || prev.trailEnabled !== options.trailEnabled) cancel();
+    if (fx.lightweight) return engine.configure(fx);
     // Don't invalidate the renderer's theme and gradient caches on unrelated edits.
     const changed = Object.entries(options).filter(([key, value]) => prev[key] !== value);
     if (changed.length) engine.updateConfig(Object.fromEntries(changed));

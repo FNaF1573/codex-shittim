@@ -55,11 +55,13 @@ node prism/apply.mjs fx-on
 - **点击**　开关单击光环与碎片，调整速度、数量和圆度。光色可跟随配色，也可用「自定义光色」挑选。
 - **拖尾**　光尾可独立选择「关闭」「按住拖动」或「移动即亮」，还能调整时长、宽度和碎片间距。光色、大小和辉光与点击共用。在面板下方的试用区单击或划动即可看效果。
 
+**轻量渲染默认开启**　点击和拖尾共用一张局部画布，动画结束后停止绘制。连续点击时保留最近六次光效，长距离拖动时会适当降低光效分辨率。想使用视频里的原版辉光和碎片纹理，在「点击」里关闭「轻量渲染（含拖尾）」。原版首次点击可能短暂停顿。渲染选择只保存在当前环境，导入方案不会改变它。
+
 **把预览方案带到 Codex**　在预览面板里点「方案 → 复制方案」，再到 Codex 的「什亭 → 方案」粘贴并点「应用方案」。以 `shittim-v1:` 开头的方案码包含外观和光效参数。Codex 自带的外观设置请使用下方的[原生主题码](#只用-codex-原生配色)。
 
 **复现视频效果**　复制[片尾方案码](docs/studio-preset.txt)的完整一行，按 **Alt + Shift + S**，在「方案」粘贴并应用。这个方案使用 30 px 毛玻璃、5 层光环、18 枚圆形碎片和 760 ms 拖尾。移动鼠标就会发光，喜欢安静一些可在「拖尾」切回「按住拖动」。应用会替换当前参数，想保留原方案可以先复制保存。
 
-![默认点击光环和三角碎片](docs/click-fx.gif)
+![原版渲染的点击光环和三角碎片](docs/click-fx.gif)
 
 面板会把个性化参数自动保存到当前页面所属来源的 `localStorage` 中。离线预览与客户端分别保存，跨环境需手动导入导出。点「恢复默认」会清除当前环境的个性化选择，重新使用默认值。
 
@@ -109,7 +111,7 @@ Prism 是第三方项目，运行时使用本地调试接口。主题包不安�
 - 本主题适配 [XiGuaOhh 的 Codex Prism](https://github.com/XiGuaOhh/codex-prism)，其上游是 [RMvdesi 的 Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)（© 2026 RMvdesi 及其贡献者）。仓库保留了 Prism 的 [NOTICE](prism/NOTICE) 和 [第三方声明](prism/THIRD_PARTY_NOTICES.md)。
 - **修改说明（2026-12-21）**　什亭之匣为 Codex Prism 0.3.11 新增明暗配色、壁纸切换和可选点击特效。[安装脚本](prism/apply.mjs) 在本机追加[主题样式](prism/shittim.css)与[特效脚本](ui/click-fx.js)。仓库不包含 Prism 客户端。
 - 界面的斜边、藏青与天蓝配色和短黄线参考 [Tommhy0 的 BA 前端风格指南](https://github.com/Tommhy0/ba-frontend-style/blob/main/references/design-system.md)。
-- 点击特效采用 [ba-frontend-style](https://github.com/Tommhy0/ba-frontend-style/blob/main/SKILL.md) 指定的 [CialloKing/ba-click-fx 1.3.9](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98)，仅做[离线封装](tools/build-fx.mjs)和[宿主适配](src/click-host.js)。详见 [MIT 许可证](vendor/ba-click-fx/LICENSE) 和 [第三方声明](vendor/ba-click-fx/THIRD_PARTY_NOTICES.md)。
+- 原版渲染采用 [ba-frontend-style](https://github.com/Tommhy0/ba-frontend-style/blob/main/SKILL.md) 指定的 [CialloKing/ba-click-fx 1.3.9](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98)。[轻量渲染](src/light-effects.js) 参考其动效和参数，使用 Canvas 2D 局部绘制。两者共用[宿主适配](src/click-host.js)。详见 [MIT 许可证](vendor/ba-click-fx/LICENSE) 和 [第三方声明](vendor/ba-click-fx/THIRD_PARTY_NOTICES.md)。
 - [阿罗娜](wallpapers/arona.png) 和 [普拉娜](wallpapers/plana.png) 两张静态壁纸是用图像生成工具绘制的同人插画，[提示词](wallpapers/prompts.md) 随包提供。代码许可证不涵盖角色和插画。设定参考基沃托斯古书馆的[阿罗娜](https://kivo.wiki/data/character/104?mode=info)和[普拉娜](https://kivo.wiki/data/character/173?mode=info)，以及 [GameKee 双人主题设计记录](https://www.gamekee.com/ba/612121.html)。
 
 ## 从源码重建
@@ -122,7 +124,7 @@ Prism 是第三方项目，运行时使用本地调试接口。主题包不安�
 node tools/build-themes.mjs
 ```
 
-**设置面板和光效**　[光效构建脚本](tools/build-fx.mjs) 会校验上游文件的 SHA-256，将配色表、[面板逻辑](src/studio.js)、[面板样式](src/studio.css)、[宿主适配](src/click-host.js) 和上游引擎打包成 [ui/click-fx.js](ui/click-fx.js)。修改配色表后需要同时重建主题码和这个脚本。
+**设置面板和光效**　[光效构建脚本](tools/build-fx.mjs) 会校验上游文件的 SHA-256，将配色表、[面板逻辑](src/studio.js)、[面板样式](src/studio.css)、[轻量渲染](src/light-effects.js)、[宿主适配](src/click-host.js) 和上游引擎打包成 [ui/click-fx.js](ui/click-fx.js)。修改配色表后需要同时重建主题码和这个脚本。
 
 ```sh
 npm pack ba-click-fx@1.3.9 --ignore-scripts

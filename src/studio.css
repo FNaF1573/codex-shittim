@@ -41,7 +41,7 @@
   isolation:isolate;
   background:linear-gradient(123deg, var(--wash) 0, transparent 30%),
     color-mix(in srgb,var(--bg) 81%,transparent);
-  backdrop-filter:blur(24px) saturate(1.3);
+  backdrop-filter:var(--sh-glass, blur(16px) saturate(1.28));
   border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
   border-radius:18px;
   box-shadow:0 15px 54px #060e3440, 0 4px 10px #0e0b2c2a, inset 0 1px #fff3;

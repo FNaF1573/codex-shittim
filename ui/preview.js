@@ -35,7 +35,7 @@ function render() {
     'native-bg': theme.surface, 'native-ink': theme.ink, 'native-accent': theme.accent,
     plus: diffAdded, minus: diffRemoved, skill,
   };
-  root.dataset.codexPrismTheme = variant;
+  if (root.dataset.codexPrismTheme !== variant) root.dataset.codexPrismTheme = variant;
   select('colors').replaceChildren(...Object.entries(swatches).map(([name, hex]) => {
     root.style.setProperty('--' + name, hex);
     const chip = document.createElement('i');
@@ -45,8 +45,10 @@ function render() {
   for (const b of document.querySelectorAll('[data-mode]')) {
     b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   }
-  picture.dataset.source = sample.file;
-  picture.src = select('save').href = 'wallpapers/' + key + '.png';
+  if (picture.dataset.source !== sample.file) {
+    picture.dataset.source = sample.file;
+    picture.src = select('save').href = 'wallpapers/' + key + '.png';
+  }
   select('variant').textContent = paletteTitles[tint] + (variant === 'light' ? ' · 浅色' : ' · 深色');
   select('reply').textContent = sample.reply;
   select('greeting').textContent = "'" + sample.greeting + "'";
