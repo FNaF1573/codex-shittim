@@ -227,6 +227,21 @@ test('docked navigation and summary share glass, preserve native toggles and tra
 test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
   const { page, errors, file, arona, config } = await desktopFixture(t, 'off');
   const media = page.locator('img.cp-wp-media');
+  // Codex 26.1218 paints the surface fill on a pseudo-element behind main.
+  await page.addStyleTag({content: `
+    [data-app-shell-frame] { isolation:isolate }
+    [data-app-shell-surface-backing] { position:absolute; inset:0 0 0 252px; z-index:-1 }
+    [data-app-shell-surface-backing]::before {
+      content:""; position:absolute; inset:0; z-index:-1; background:var(--color-surface, #123456)
+    }
+  `});
+  await page.locator('[data-app-shell-main-surface]').evaluate(main => {
+    const backing = document.createElement('div');
+    backing.setAttribute('data-app-shell-surface-backing', '');
+    main.before(backing);
+  });
+  const backing = page.locator('[data-app-shell-surface-backing]');
+  const backingColor = () => backing.evaluate(el => getComputedStyle(el, '::before').backgroundColor);
   const state = () => media.evaluate((img, override) => {
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--cp-ink').trim();
     const content = getComputedStyle(img).content;
@@ -235,6 +250,12 @@ test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
   assert.deepEqual(await state(), [file, '#F2EDFF', 'normal']);
   const capture = async variant => {
     const out = process.env.SHITTIM_PREVIEWS;
+    // A decoded image can still be completely covered. Check the empty right gutter.
+    assert.equal(await backingColor(), 'rgba(0, 0, 0, 0)');
+    const gutter = style => page.screenshot({style, clip:{x:1300, y:240, width:120, height:120}});
+    const visible = await gutter();
+    const hidden = await gutter('img.cp-wp-media { visibility:hidden !important }');
+    assert.ok(!visible.equals(hidden), `${variant} wallpaper must show through the shell backing`);
     assert.equal(await page.locator('[data-user-message-bubble]').evaluate(el=>getComputedStyle(el).borderTopRightRadius),'3px');
     assert.ok(await page.locator('[data-app-shell-main-surface]').evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')));
     if (out) {
@@ -277,6 +298,7 @@ test('Prism follows the Codex theme only for Shittim wallpapers', async t => {
   const other = normalizeConfig({ ...smooth, wallpaper: { enabled: true, scene: 'aurora' } });
   await push(other);
   assert.deepEqual(await state(), ['aurora', '#192237', 'normal']);
+  assert.notEqual(await backingColor(), 'rgba(0, 0, 0, 0)');
   await page.mouse.click(490,150);
   assert.equal(await fx.count(),0, 'other scenes release FX');
   await push(smooth);

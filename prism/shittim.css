@@ -120,6 +120,10 @@
         --cp-bar-edge: var(--sh-sheet);
         --cp-bar-fill: color-mix(in srgb, var(--cp-side) 80%, transparent);
       }
+      /* Codex 26.1218 moved the surface fill to ::before. Keep the ::after outline. */
+      & [data-app-shell-surface-backing]::before {
+        background-color: transparent !important;
+      }
       /* Blur the backing alone on modern shells. A backdrop filter on an
          ancestor of fixed menus would change their coordinate system. */
       & [data-app-shell-left-panel-appearance],
